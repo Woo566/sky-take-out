@@ -80,7 +80,7 @@ public class EmployeeController {
 
     //根据id查询员工
     @GetMapping
-    public Result findById(@RequestParam("id") Integer id) {
+    public Result findById(@RequestParam("id") Long id) {
         Employee employee = employeeService.findById(id);
         return Result.success(employee);
     }
@@ -90,5 +90,12 @@ public class EmployeeController {
     public Result page(EmployeePageQueryDTO e){
         PageResult page = employeeService.page(e);
         return Result.success(page);
+    }
+
+    //启用、禁用员工账号
+    @PostMapping("/status/{status}")
+    public Result starOrStop(@PathVariable Integer status,@RequestParam Long id) {
+        employeeService.starOrStop(status,id);
+        return Result.success();
     }
 }

@@ -19,8 +19,11 @@ public interface EmployeeService {
     void addEmployee(EmployeeDTO employeeDTO);
 
     //根据id查询
-    Employee findById(Integer id);
+    Employee findById(Long id);
 
     //分页查询
     PageResult page(EmployeePageQueryDTO e);
+
+    //启用、禁用员工账号
+    void starOrStop(Integer status,Long id);
 }

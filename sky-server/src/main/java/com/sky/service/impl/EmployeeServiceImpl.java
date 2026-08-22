@@ -87,7 +87,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     //根据id查询
     @Override
-    public Employee findById(Integer id){
+    public Employee findById(Long id){
         return employeeMapper.findById(id);
     }
 
@@ -101,6 +101,16 @@ public class EmployeeServiceImpl implements EmployeeService {
         //解析结果并封装
         Page p = (Page) list;
         return new PageResult(p.getTotal(),p.getResult());
+    }
+
+    //启用、禁用员工账号
+    @Override
+    public void starOrStop(Integer status,Long id){
+        Employee employee = Employee.builder()
+                .id(id)
+                .status(status)
+                .build();
+        employeeMapper.update(employee);
     }
 
 }
