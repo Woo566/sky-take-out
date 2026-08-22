@@ -2,7 +2,9 @@ package com.sky.service;
 
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
+import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.entity.Employee;
+import com.sky.result.PageResult;
 
 public interface EmployeeService {
 
@@ -15,4 +17,10 @@ public interface EmployeeService {
 
     //添加员工
     void addEmployee(EmployeeDTO employeeDTO);
+
+    //根据id查询
+    Employee findById(Integer id);
+
+    //分页查询
+    PageResult page(EmployeePageQueryDTO e);
 }
