@@ -93,11 +93,11 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     //分页查询
     @Override
-    public PageResult page(EmployeePageQueryDTO e){
+    public PageResult page(EmployeePageQueryDTO empPage){
         //设置分页参数
-        PageHelper.startPage(e.getPage(),e.getPageSize());
+        PageHelper.startPage(empPage.getPage(),empPage.getPageSize());
         //执行查询
-        List<Employee> list = employeeMapper.page(e);
+        List<Employee> list = employeeMapper.page(empPage);
         //解析结果并封装
         Page p = (Page) list;
         return new PageResult(p.getTotal(),p.getResult());
