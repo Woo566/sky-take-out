@@ -57,7 +57,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
         }
 
-        if (employee.getStatus() == StatusConstant.DISABLE) {
+        if (employee.getStatus().equals(StatusConstant.DISABLE)) {
             //账号被锁定
             throw new AccountLockedException(MessageConstant.ACCOUNT_LOCKED);
         }
@@ -93,11 +93,11 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     //分页查询
     @Override
-    public PageResult page(EmployeePageQueryDTO empPage){
+    public PageResult pageQuery(EmployeePageQueryDTO empPage){
         //设置分页参数
         PageHelper.startPage(empPage.getPage(),empPage.getPageSize());
         //执行查询
-        List<Employee> list = employeeMapper.page(empPage);
+        List<Employee> list = employeeMapper.pageQuery(empPage);
         //解析结果并封装
         Page p = (Page) list;
         return new PageResult(p.getTotal(),p.getResult());
@@ -112,5 +112,16 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .build();
         employeeMapper.update(employee);
     }
+
+    //编辑员工信息
+    @Override
+    public void editEmployeeInformation(EmployeeDTO employeeDTO) {
+        Employee employee = new Employee();
+        BeanUtils.copyProperties(employeeDTO,employee);
+        employee.setUpdateTime(LocalDateTime.now());
+        employee.setUpdateUser(BaseContext.getCurrentId());
+        employeeMapper.update(employee);
+    }
+
 
 }

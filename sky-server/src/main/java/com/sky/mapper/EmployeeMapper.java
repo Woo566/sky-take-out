@@ -4,7 +4,7 @@ import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.entity.Employee;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
+
 
 import java.util.List;
 
@@ -27,7 +27,7 @@ public interface EmployeeMapper {
     void insert(Employee employee);
 
     //分页查询
-    List<Employee> page(EmployeePageQueryDTO e);
+    List<Employee> pageQuery(EmployeePageQueryDTO e);
 
     //启用、禁用员工账号
     void update(Employee employee);

@@ -36,7 +36,7 @@
     </update>
 
     <!--分页查询-->
-    <select id="page" resultType="com.sky.entity.Employee">
+    <select id="pageQuery" resultType="com.sky.entity.Employee">
         select * from employee
         <where>
             <if test="name != null and name != '' ">name like concat('%', #{name}, '%')</if>

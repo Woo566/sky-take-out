@@ -79,16 +79,16 @@ public class EmployeeController {
     }
 
     //根据id查询员工
-    @GetMapping
-    public Result findById(@RequestParam("id") Long id) {
+    @GetMapping("/{id}")
+    public Result findById(@PathVariable Long id) {
         Employee employee = employeeService.findById(id);
         return Result.success(employee);
     }
 
     //分页查询
     @GetMapping("/page")
-    public Result page(EmployeePageQueryDTO e){
-        PageResult page = employeeService.page(e);
+    public Result pageQuery(EmployeePageQueryDTO e){
+        PageResult page = employeeService.pageQuery(e);
         return Result.success(page);
     }
 
@@ -96,6 +96,13 @@ public class EmployeeController {
     @PostMapping("/status/{status}")
     public Result starOrStop(@PathVariable Integer status,@RequestParam Long id) {
         employeeService.starOrStop(status,id);
+        return Result.success();
+    }
+
+    //编辑员工信息
+    @PutMapping
+    public Result editEmployeeInformation(@RequestBody EmployeeDTO employeeDTO) {
+        employeeService.editEmployeeInformation(employeeDTO);
         return Result.success();
     }
 }
