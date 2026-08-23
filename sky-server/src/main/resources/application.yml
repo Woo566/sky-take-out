@@ -37,3 +37,11 @@ sky:
     admin-ttl: 7200000
     # 设置前端传递过来的令牌名称
     admin-token-name: token
+
+
+  tencentcos:
+    region: ap-shanghai
+    secret-id: AKIDOlKftviJgpjPp0wteJm391g6MPWYTCgv
+    secret-key: b2QaVSDGC2mKcqtjLGyRfiX8Ub5NRHbg
+    bucket-name: cxk666-1444924292
+
