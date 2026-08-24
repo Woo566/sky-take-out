@@ -9,6 +9,5 @@ import java.util.List;
 @Mapper
 public interface DishFlavorMapper {
     //批量添加口味
-    @AutoFill(value = OperationType.INSERT)
     public void insertBatch(List<DishFlavor> dishFlavors);
 }
