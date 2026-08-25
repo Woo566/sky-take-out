@@ -8,7 +8,40 @@
         values
             (#{name},#{categoryId},#{price},#{image},#{description},#{createTime},#{updateTime},#{createUser},#{updateUser},#{status})
     </insert>
-<!--分页查询-->
+
+<!--编辑菜品-->
+    <update id="update">
+        update dish
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--删除菜品-->
+    <delete id="delete">
+        delete from dish where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
+    <!--先删除菜品对应的口味-->
+    <delete id="deleteFlavorByDishIds">
+        delete from dish_flavor where dish_id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <!--分页查询-->
     <select id="pageQuery" resultType="com.sky.vo.DishVO">
         select d.*, c.name as categoryName
         from dish d
@@ -26,5 +59,39 @@
         </where>
         order by d.create_time desc
     </select>
+<!--根据id查询-->
+    <select id="findById" resultMap="dishResultMap">
+        select d.*,
+               df.id df_id,
+               df.name,
+               df.value,
+               df.dish_id
+        from dish d
+        left join dish_flavor df
+        on d.id = df.dish_id
+        where d.id = #{id}
+    </select>
+
+    <resultMap id="dishResultMap" type="com.sky.vo.DishVO">
+        <!--dish菜品主表字段-->
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="price" property="price"/>
+        <result column="image" property="image"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="category_name" property="categoryName"/>
+
+        <!--一对多：flavors集合，对应DishFlavor实体，collection处理集合-->
+        <collection property="flavors" ofType="com.sky.entity.DishFlavor">
+            <id column="df_id" property="id"/>
+            <result column="dish_id" property="dishId"/>
+            <result column="name" property="name"/>
+            <result column="value" property="value"/>
+        </collection>
+    </resultMap>
+
 
 </mapper>

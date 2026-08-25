@@ -29,4 +29,16 @@ public interface DishMapper {
     //分页查询
     List<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
 
+    //根据id查询
+    DishVO findById(Long id);
+
+    //删除菜品
+    void delete(List<Long> ids);
+
+    //删除口味
+    void deleteFlavorByDishIds(List<Long> ids);
+
+    //编辑菜品
+    @AutoFill(value = OperationType.UPDATE)
+    void update(Dish dish);
 }

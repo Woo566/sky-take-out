@@ -2,7 +2,12 @@ package com.sky.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.sky.constant.MessageConstant;
+import com.sky.constant.StatusConstant;
 import com.sky.dto.DishPageQueryDTO;
+import com.sky.entity.Employee;
+import com.sky.exception.DeletionNotAllowedException;
+import com.sky.mapper.SetmealDishMapper;
 import com.sky.result.PageResult;
 import com.sky.vo.DishVO;
 import org.springframework.util.CollectionUtils;
@@ -25,6 +30,8 @@ public class DishServiceImpl implements DishService {
     private DishMapper dishMapper;
     @Autowired
     private DishFlavorMapper dishFlavorMapper;
+    @Autowired
+    private SetmealDishMapper setmealDishMapper;
 
     //添加菜品
     @Override
@@ -44,11 +51,68 @@ public class DishServiceImpl implements DishService {
 
     }
 
+    //分页查询
     @Override
     public PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) {
         PageHelper.startPage(dishPageQueryDTO.getPage(),dishPageQueryDTO.getPageSize());
         List<DishVO> dishes = dishMapper.pageQuery(dishPageQueryDTO);
         Page<DishVO> p = (Page) dishes;
         return new PageResult(p.getTotal(),p.getResult());
+    }
+
+    //根据id查询
+    @Override
+    public DishVO findById(Long id) {
+        DishVO dishVO = dishMapper.findById(id);
+        return  dishVO;
+    }
+
+    //删除菜品
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void delete(List<Long> ids){
+        //判断是否起售
+        for (Long id : ids) {
+            DishVO dishVO = dishMapper.findById(id);
+            if (dishVO.getStatus() == StatusConstant.ENABLE) {
+                throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
+            }
+        }
+        //是否关联套餐
+        List<Long> setmealIds = setmealDishMapper.getSetmealIdsByDishIds(ids);
+        if (setmealIds !=null && setmealIds.size() > 0) {
+                throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
+            }
+        //删除口味
+        dishMapper.deleteFlavorByDishIds(ids);
+        //删除菜品
+        dishMapper.delete(ids);
+    }
+
+    //起售，挺售菜品
+    public void starOrStop(Integer status, Long id){
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(dish);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void update(DishDTO dishDTO){
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+        //修改菜品基本信息
+        dishMapper.update(dish);
+        //删除口味
+        dishFlavorMapper.delete(dish.getId());
+        //添加口味
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        Long dishId = dish.getId();
+        if(!CollectionUtils.isEmpty(flavors)) {
+            flavors.forEach(flavor -> flavor.setDishId(dishId));
+            dishFlavorMapper.insertBatch(flavors);
+        }
     }
 }
