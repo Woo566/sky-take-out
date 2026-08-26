@@ -58,4 +58,11 @@ public class DishController {
         dishService.update(dishDTO);
         return Result.success();
     }
+
+    //根据分类id查询菜品
+    @GetMapping("list")
+    public Result list(Long categoryId){
+        List<Dish> list = dishService.list(categoryId);
+        return  Result.success(list);
+    }
 }

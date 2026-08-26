@@ -2,8 +2,8 @@ package com.sky.service;
 
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.result.PageResult;
-import com.sky.result.Result;
 import com.sky.vo.DishVO;
 
 import java.util.List;
@@ -26,4 +26,7 @@ public interface DishService {
 
     //编辑菜品
     void update(DishDTO dishDTO);
+
+    //根据分类id查询菜品
+    List<Dish> list(Long categoryId);
 }

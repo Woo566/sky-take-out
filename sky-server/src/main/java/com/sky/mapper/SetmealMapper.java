@@ -1,7 +1,14 @@
 package com.sky.mapper;
 
+import com.sky.annotation.AutoFill;
+import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.Setmeal;
+import com.sky.enumeration.OperationType;
+import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 @Mapper
 public interface SetmealMapper {
@@ -14,4 +21,20 @@ public interface SetmealMapper {
     @Select("select count(id) from setmeal where category_id = #{categoryId}")
     Integer countByCategoryId(Long id);
 
+    //添加
+    @AutoFill(value = OperationType.INSERT)
+    void insert(Setmeal setmeal);
+
+    //分页查询
+    List<SetmealVO> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    //根据id查询
+    SetmealVO getById(Long id);
+
+    //编辑套餐
+    @AutoFill(value = OperationType.UPDATE)
+    void update(Setmeal setmeal);
+
+    //批量删除套餐
+    void delete(List<Long> ids);
 }

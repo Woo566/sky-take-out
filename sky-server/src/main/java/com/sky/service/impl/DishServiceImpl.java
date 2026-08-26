@@ -5,7 +5,6 @@ import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.DishPageQueryDTO;
-import com.sky.entity.Employee;
 import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.result.PageResult;
@@ -26,6 +25,8 @@ import java.util.List;
 
 @Service
 public class DishServiceImpl implements DishService {
+
+
     @Autowired
     private DishMapper dishMapper;
     @Autowired
@@ -98,6 +99,7 @@ public class DishServiceImpl implements DishService {
         dishMapper.update(dish);
     }
 
+    //编辑菜品
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(DishDTO dishDTO){
@@ -114,5 +116,12 @@ public class DishServiceImpl implements DishService {
             flavors.forEach(flavor -> flavor.setDishId(dishId));
             dishFlavorMapper.insertBatch(flavors);
         }
+    }
+
+    //根据分类id查询菜品
+    @Override
+    public List<Dish> list(Long categoryId) {
+        List<Dish> list = dishMapper.list(categoryId);
+        return  list;
     }
 }

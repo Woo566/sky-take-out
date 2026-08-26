@@ -32,7 +32,7 @@
             #{id}
         </foreach>
     </delete>
-    <!--先删除菜品对应的口味-->
+    <!--删除菜品对应的口味-->
     <delete id="deleteFlavorByDishIds">
         delete from dish_flavor where dish_id in
         <foreach collection="ids" item="id" open="(" close=")" separator=",">

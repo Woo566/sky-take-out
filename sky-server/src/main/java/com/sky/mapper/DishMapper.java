@@ -6,7 +6,6 @@ import com.sky.entity.Dish;
 import com.sky.enumeration.OperationType;
 import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -35,10 +34,14 @@ public interface DishMapper {
     //删除菜品
     void delete(List<Long> ids);
 
-    //删除口味
+    //批量删除口味
     void deleteFlavorByDishIds(List<Long> ids);
 
     //编辑菜品
     @AutoFill(value = OperationType.UPDATE)
     void update(Dish dish);
+
+    //根据分类id查询菜品
+    @Select("select * from dish where category_id = #{categoryId}")
+    List<Dish> list(Long categoryId);
 }
