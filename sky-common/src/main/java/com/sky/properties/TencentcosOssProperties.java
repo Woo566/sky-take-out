@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "sky.tencentcos")
 @Data
 public class TencentcosOssProperties {
-
     private String region;
     private String secretId;
     private String secretKey;
