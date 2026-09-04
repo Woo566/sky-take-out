@@ -14,5 +14,8 @@ sky:
     secret-id: AKIDOlKftviJgpjPp0wteJm391g6MPWYTCgv
     secret-key: b2QaVSDGC2mKcqtjLGyRfiX8Ub5NRHbg
     bucket-name: cxk666-1444924292
+  wechat:
+    appid: wx9c83aa0521204b3a
+    secret: 67e1525796cecf1b63f3ed750ac027b7
 
 

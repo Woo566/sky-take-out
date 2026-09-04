@@ -41,11 +41,17 @@ sky:
     admin-ttl: 7200000
     # 设置前端传递过来的令牌名称
     admin-token-name: token
-
+    user-secret-key: itheima
+    user-ttl: 7200000
+    user-token-name: authentication
   #腾讯云
   tencentcos:
     region: ${sky.tencentcos.region}
     secret-id: ${sky.tencentcos.secret-id}
     secret-key: ${sky.tencentcos.secret-key}
     bucket-name: ${sky.tencentcos.bucket-name}
+  #微信
+  wechat:
+    appid: ${sky.wechat.appid}
+    secret: ${sky.wechat.secret}
 
