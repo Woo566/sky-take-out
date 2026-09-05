@@ -8,21 +8,27 @@ import com.sky.result.Result;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 
 @RestController
 @RequestMapping("admin/dish")
 public class DishController {
     @Autowired
     private DishService dishService;
+    @Autowired
+    RedisTemplate redisTemplate;
 
     //添加菜品
     @PostMapping
+    @CacheEvict(cacheNames = "DishCache",allEntries = true)
     public Result addDish(@RequestBody DishDTO dishDTO){
         dishService.add(dishDTO);
-        return null;
+        return Result.success();
     }
 
     //分页查询
@@ -40,6 +46,7 @@ public class DishController {
     }
     //删除菜品
     @DeleteMapping
+    @CacheEvict(cacheNames = "DiahCache",allEntries = true)
     public Result delete(@RequestParam List<Long> ids){
         dishService.delete(ids);
         return Result.success();
@@ -47,6 +54,7 @@ public class DishController {
 
     //起售，挺售菜品
     @PostMapping("/status/{status}")
+    @CacheEvict(cacheNames = "DiahCache",allEntries = true)
     public Result starOrStop(@PathVariable Integer status,@RequestParam Long id) {
         dishService.starOrStop(status,id);
         return Result.success();
@@ -54,6 +62,7 @@ public class DishController {
 
     //编辑菜品
     @PutMapping
+    @CacheEvict(cacheNames = "DiahCache",key = "#dishDTO.id")
     public Result updateDish(@RequestBody DishDTO dishDTO){
         dishService.update(dishDTO);
         return Result.success();
