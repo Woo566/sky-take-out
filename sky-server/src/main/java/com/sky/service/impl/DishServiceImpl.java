@@ -67,7 +67,7 @@ public class DishServiceImpl implements DishService {
     //根据id查询
     @Override
     public DishVO findById(Long id) {
-        DishVO dishVO = dishMapper.findById(id);
+        DishVO dishVO = dishMapper.findById(id);1
         return dishVO;
     }
 
