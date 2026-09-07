@@ -73,14 +73,16 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         ShoppingCart shoppingCart = new ShoppingCart();
         BeanUtils.copyProperties(shoppingCartDTO, shoppingCart);
         shoppingCart.setUserId(BaseContext.getCurrentId());
-
+        // 根据用户id、菜品/套餐id查询购物车中的这条记录
         List<ShoppingCart> shoppingCarts = shoppingCartMapper.list(shoppingCart);
         if (!shoppingCarts.isEmpty()) {
             ShoppingCart cart = shoppingCarts.get(0);
             int number = cart.getNumber() - 1;
+            // 数量减到小于等于0，直接删除该购物车记录
             if (number <= 0) {
                 shoppingCartMapper.delete(cart.getId());
             } else {
+                // 数量大于0，更新购物车商品数量
                 cart.setNumber(number);
                 shoppingCartMapper.update(cart);
             }
