@@ -63,7 +63,7 @@ public class DishServiceImpl implements DishService {
         Page<DishVO> p = (Page) dishes;
         return new PageResult(p.getTotal(), p.getResult());
     }
-
+/
     //根据id查询
     @Override
     public DishVO findById(Long id) {
