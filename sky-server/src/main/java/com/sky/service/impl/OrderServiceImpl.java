@@ -1,7 +1,10 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.AddressBook;
@@ -14,9 +17,11 @@ import com.sky.mapper.AddressBookMapper;
 import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.ShoppingCartMapper;
+import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,7 +63,10 @@ public class OrderServiceImpl implements OrderService {
         }
         //订单表插入
         Orders orders = new Orders();
+
         BeanUtils.copyProperties(ordersSubmitDTO, orders);
+        String address = addressBook.getProvinceName() + addressBook.getCityName() + addressBook.getDistrictName() + addressBook.getDetail();
+        orders.setAddress(address);
         orders.setOrderTime(LocalDateTime.now());
         orders.setStatus(Orders.PENDING_PAYMENT);
         orders.setPayStatus(Orders.UN_PAID);
@@ -136,5 +144,52 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         return orderPaymentVO;
+    }
+
+
+
+    @Override
+    public PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO) {
+        Long userId = BaseContext.getCurrentId();
+        ordersPageQueryDTO.setUserId(userId);
+        ordersPageQueryDTO.setStatus(ordersPageQueryDTO.getStatus());
+        //分页查询订单历史
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+        List<Orders> ordersList = orderMapper.historyOrders(ordersPageQueryDTO);
+        Page P = (Page) ordersList;
+        List<OrderVO> orderVOS = new ArrayList<>();
+        for (Orders orders : ordersList) {
+            //查询订单详情
+            List<OrderDetail> orderDetailList = orderDetailMapper.selectByOrderId(orders.getId());
+            OrderVO orderVO = new OrderVO();
+            //查询地址
+            AddressBook addressBook = addressBookMapper.findById(orders.getAddressBookId());
+            String address = addressBook.getProvinceName() + addressBook.getCityName() + addressBook.getDistrictName() + addressBook.getDetail();
+            orderVO.setAddress(address);
+            BeanUtils.copyProperties(orders, orderVO);
+            orderVO.setOrderDetailList(orderDetailList);
+            orderVOS.add(orderVO);
+        }
+        return new PageResult(P.getTotal(), orderVOS);
+    }
+
+    //根据条件查询订单
+    @Override
+    public PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        //分页查询订单历史
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+        List<Orders> ordersList = orderMapper.historyOrders(ordersPageQueryDTO);
+        Page P = (Page) ordersList;
+        List<OrderVO> orderVOS = new ArrayList<>();
+        for (Orders orders : ordersList) {
+            //查询订单详情
+            List<OrderDetail> orderDetailList = orderDetailMapper.selectByOrderId(orders.getId());
+            OrderVO orderVO = new OrderVO();
+            BeanUtils.copyProperties(orders, orderVO);
+            orderVO.setOrderDetailList(orderDetailList);
+            orderVO.setAddress(orders.getAddress());
+            orderVOS.add(orderVO);
+        }
+        return new PageResult(P.getTotal(), orderVOS);
     }
 }

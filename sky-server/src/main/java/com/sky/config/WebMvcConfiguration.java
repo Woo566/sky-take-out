@@ -33,6 +33,8 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
                 .addPathPatterns("/user/**")
                 .excludePathPatterns("/user/user/login")
                 .excludePathPatterns("/user/shop/status");
+
+
     }
 
     protected void addResourceHandlers(ResourceHandlerRegistry registry) {
