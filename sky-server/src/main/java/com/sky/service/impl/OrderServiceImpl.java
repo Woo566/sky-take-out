@@ -166,18 +166,27 @@ public class OrderServiceImpl implements OrderService {
         if (orders == null) {
             throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
         }
-
+        Integer payStatus = orders.getPayStatus();
+        Integer status = orders.getStatus();
+        // 已支付，并且状态是待接单 / 已接单 / 派送中 才允许催单
+        if (!Orders.PAID.equals(payStatus) ||
+                !(Orders.TO_BE_CONFIRMED.equals(status)
+                        || Orders.CONFIRMED.equals(status)
+                        || Orders.DELIVERY_IN_PROGRESS.equals(status))) {
+            throw new OrderBusinessException("当前订单状态不支持催单");
+        }
         Map map = new HashMap<>();
         map.put("type", 0);
         map.put("orderId", id);
         map.put("content", "订单号：" + orders.getNumber());
         String jsonString = JSON.toJSONString(map);
+        log.info("发送订单提醒消息: {}", jsonString);
         webSocketServer.sendToAllClient(jsonString);
     }
 
 
 
-
+    //分页查询订单历史
     @Override
     public PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO) {
         Long userId = BaseContext.getCurrentId();

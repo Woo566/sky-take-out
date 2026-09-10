@@ -27,8 +27,6 @@ public class OrderController {
 
     /**
      * 订单支付接口
-     * @param ordersPaymentDTO 支付参数（订单号、支付方式）
-     * @return 支付结果
      */
     @PutMapping("/payment")
     public Result<OrderPaymentVO> payment(@RequestBody OrdersPaymentDTO ordersPaymentDTO) {
@@ -36,12 +34,15 @@ public class OrderController {
         return Result.success(orderPaymentVO);
     }
 
+
+    //分页查询订单历史
     @GetMapping("/historyOrders")
     public Result<PageResult> historyOrders(OrdersPageQueryDTO ordersPageQueryDTO) {
         PageResult pageResult = orderService.historyOrders(ordersPageQueryDTO);
         return Result.success(pageResult);
     }
 
+    //订单提醒
     @GetMapping("/reminder/{id}")
     public Result<String> reminder(@PathVariable Long id) {
         orderService.reminder(id);
