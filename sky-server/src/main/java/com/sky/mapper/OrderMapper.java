@@ -1,9 +1,9 @@
 package com.sky.mapper;
 
 import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -11,12 +11,8 @@ import java.util.List;
 public interface OrderMapper {
     void insert(Orders orders);
 
-    void insert(OrdersSubmitDTO ordersSubmitDTO);
-
     /**
      * 根据订单号查询订单
-     * @param orderNumber
-     * @return
      */
     Orders getByNumber(String orderNumber);
 
@@ -30,4 +26,7 @@ public interface OrderMapper {
     //分页查询订单历史
     List<Orders> historyOrders(OrdersPageQueryDTO ordersPageQueryDTO);
 
+    //根据订单id查询订单
+    @Select("select * from orders where id = #{id}")
+    Orders getById(Long id);
 }

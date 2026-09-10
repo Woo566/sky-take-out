@@ -22,4 +22,7 @@ public interface OrderService {
 
     //根据条件查询订单
     PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    //订单提醒
+    void reminder(Long id);
 }
