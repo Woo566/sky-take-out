@@ -9,7 +9,6 @@ import com.sky.service.DishService;
 import com.sky.vo.DishVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,12 +19,10 @@ import java.util.List;
 public class DishController {
     @Autowired
     private DishService dishService;
-    @Autowired
-    RedisTemplate redisTemplate;
 
     //添加菜品
     @PostMapping
-    @CacheEvict(cacheNames = "DishCache",allEntries = true)
+    @CacheEvict(cacheNames = {"DishCache", "SetmealDishCache"}, allEntries = true)
     public Result addDish(@RequestBody DishDTO dishDTO){
         dishService.add(dishDTO);
         return Result.success();
@@ -44,25 +41,26 @@ public class DishController {
         DishVO dishVO = dishService.findById(id);
         return Result.success(dishVO);
     }
+
     //删除菜品
     @DeleteMapping
-    @CacheEvict(cacheNames = "DiahCache",allEntries = true)
+    @CacheEvict(cacheNames = {"DishCache", "SetmealDishCache"}, allEntries = true)
     public Result delete(@RequestParam List<Long> ids){
         dishService.delete(ids);
         return Result.success();
     }
 
-    //起售，挺售菜品
+    //起售、停售菜品
     @PostMapping("/status/{status}")
-    @CacheEvict(cacheNames = "DiahCache",allEntries = true)
-    public Result starOrStop(@PathVariable Integer status,@RequestParam Long id) {
-        dishService.starOrStop(status,id);
+    @CacheEvict(cacheNames = {"DishCache", "SetmealDishCache"}, allEntries = true)
+    public Result starOrStop(@PathVariable Integer status, @RequestParam Long id) {
+        dishService.starOrStop(status, id);
         return Result.success();
     }
 
     //编辑菜品
     @PutMapping
-    @CacheEvict(cacheNames = "DiahCache",key = "#dishDTO.id")
+    @CacheEvict(cacheNames = {"DishCache", "SetmealDishCache"}, allEntries = true)
     public Result updateDish(@RequestBody DishDTO dishDTO){
         dishService.update(dishDTO);
         return Result.success();

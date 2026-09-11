@@ -44,7 +44,13 @@ public class ReportServiceImpl implements ReportService {
         for (LocalDate date : dateList) {
             LocalDateTime begin = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime end = LocalDateTime.of(date, LocalTime.MAX);
-            Double turnover = orderMapper.getTurnoverByDate(begin, end);
+
+            //构造查询参数map
+            Map<String, Object> map = new HashMap<>();
+            map.put("begin", begin);
+            map.put("end", end);
+
+            Double turnover = orderMapper.getTurnoverByDate(map);
             turnoverList.add(turnover == null ? 0.0 : turnover);
         }
 
@@ -116,10 +122,15 @@ public class ReportServiceImpl implements ReportService {
             LocalDateTime begin = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime end = LocalDateTime.of(date, LocalTime.MAX);
 
-            Integer orderCount = orderMapper.countOrders(begin, end);
+            //构造查询参数map
+            Map<String, Object> map = new HashMap<>();
+            map.put("begin", begin);
+            map.put("end", end);
+
+            Integer orderCount = orderMapper.countOrders(map);
             orderCountList.add(orderCount == null ? 0 : orderCount);
 
-            Integer validOrderCount = orderMapper.countValidOrders(begin, end);
+            Integer validOrderCount = orderMapper.countValidOrders(map);
             validOrderCountList.add(validOrderCount == null ? 0 : validOrderCount);
         }
 
@@ -127,8 +138,12 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime begin = LocalDateTime.of(dateList.get(0), LocalTime.MIN);
         LocalDateTime end = LocalDateTime.of(dateList.get(dateList.size() - 1), LocalTime.MAX);
 
-        Integer totalOrderCount = orderMapper.countOrders(begin, end);
-        Integer validOrderCount = orderMapper.countValidOrders(begin, end);
+        Map<String, Object> totalMap = new HashMap<>();
+        totalMap.put("begin", begin);
+        totalMap.put("end", end);
+
+        Integer totalOrderCount = orderMapper.countOrders(totalMap);
+        Integer validOrderCount = orderMapper.countValidOrders(totalMap);
 
         totalOrderCount = totalOrderCount == null ? 0 : totalOrderCount;
         validOrderCount = validOrderCount == null ? 0 : validOrderCount;
@@ -152,16 +167,21 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime begin = LocalDateTime.of(beginDate, LocalTime.MIN);
         LocalDateTime end = LocalDateTime.of(endDate, LocalTime.MAX);
 
+        //构造查询参数map
+        Map<String, Object> map = new HashMap<>();
+        map.put("begin", begin);
+        map.put("end", end);
+
         //查询销量排名top10的商品
-        List<Map<String, Object>> top10List = orderMapper.selectTop10(begin, end);
+        List<Map<String, Object>> top10List = orderMapper.selectTop10(map);
 
         List<String> nameList = new ArrayList<>();
         List<Integer> numberList = new ArrayList<>();
 
         //遍历查询结果，分别提取商品名称和销量
-        for (Map<String, Object> map : top10List) {
-            nameList.add((String) map.get("name"));
-            numberList.add(((Number) map.get("number")).intValue());
+        for (Map<String, Object> row : top10List) {
+            nameList.add((String) row.get("name"));
+            numberList.add(((Number) row.get("number")).intValue());
         }
 
         return SalesTop10ReportVO.builder()

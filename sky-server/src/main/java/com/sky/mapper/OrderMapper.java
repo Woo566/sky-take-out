@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface OrderMapper {
@@ -34,20 +35,15 @@ public interface OrderMapper {
     List<Orders> getByStatusAndOrdertimeLT(Integer status, LocalDateTime orderTime);
 
     //根据日期范围查询订单营业额
-    @Select("select COALESCE(sum(amount),0)\n" +
-            "from orders\n" +
-            "where order_time between #{begin} and #{end} and status = 5")
-    double getTurnoverByDate(LocalDateTime begin, LocalDateTime end);
+    double getTurnoverByDate(Map<String, Object> map);
 
     //根据日期范围查询订单数量
-    @Select("select count(*) from orders where order_time between #{begin} and #{end}")
-    Integer countOrders(LocalDateTime begin, LocalDateTime end);
+    Integer countOrders(Map<String, Object> map);
 
     //根据日期范围查询有效订单数量
-    @Select("select count(*) from orders where order_time between #{begin} and #{end} and status = 5")
-    Integer countValidOrders(LocalDateTime begin, LocalDateTime end);
+    Integer countValidOrders(Map<String, Object> map);
 
     //根据日期范围查询Top10菜品
-    List<java.util.Map<String, Object>> selectTop10(LocalDateTime begin, LocalDateTime end);
+    List<Map<String, Object>> selectTop10(Map<String, Object> map);
 
 }

@@ -30,7 +30,7 @@ public class DishController {
      * 根据分类id查询菜品
      */
     @GetMapping("/list")
-    @Cacheable(cacheNames = "DishSetmeal",key = "#categoryId")
+    @Cacheable(cacheNames = "DishCache",key = "#categoryId")
     public Result<List<DishVO>> list(Long categoryId) {
         Dish dish = new Dish();
         dish.setCategoryId(categoryId);

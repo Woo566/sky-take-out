@@ -23,7 +23,7 @@ public class SetmealController {
 
     //新增套餐
     @PostMapping
-    @CacheEvict(cacheNames = "SetmealCache",allEntries = true)
+    @CacheEvict(cacheNames = {"SetmealCache", "SetmealDishCache"}, allEntries = true)
     public Result addSetmeal(@RequestBody SetmealDTO setmealDTO){
         setmealService.addSetmeal(setmealDTO);
         return Result.success();
@@ -45,7 +45,7 @@ public class SetmealController {
 
     //编辑套餐
     @PutMapping
-    @CacheEvict(cacheNames = "SetmealCache",key = "#setmealDTO.id")
+    @CacheEvict(cacheNames = {"SetmealCache", "SetmealDishCache"}, allEntries = true)
     public Result updateSetmeal(@RequestBody SetmealDTO setmealDTO){
         setmealService.update(setmealDTO);
         return Result.success();
@@ -53,7 +53,7 @@ public class SetmealController {
 
     //批量删除套餐
     @DeleteMapping
-    @CacheEvict(cacheNames = "SetmealCache",allEntries = true)
+    @CacheEvict(cacheNames = {"SetmealCache", "SetmealDishCache"}, allEntries = true)
     public Result deleteSetmeal(@RequestParam List<Long> ids){
         setmealService.deleteBatch(ids);
         return Result.success();
@@ -61,9 +61,9 @@ public class SetmealController {
 
     //套餐起售、停售
     @PostMapping("/status/{status}")
-    @CacheEvict(cacheNames = "SetmealCache",key = "#setmealDTO.id")
-    public Result starOrStop(@PathVariable Integer status,Long id){
-        setmealService.starOrStop(status,id);
+    @CacheEvict(cacheNames = {"SetmealCache", "SetmealDishCache"}, allEntries = true)
+    public Result starOrStop(@PathVariable Integer status, Long id){
+        setmealService.starOrStop(status, id);
         return Result.success();
     }
 }
