@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
@@ -45,12 +46,12 @@ public class ReportServiceImpl implements ReportService {
             LocalDateTime begin = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime end = LocalDateTime.of(date, LocalTime.MAX);
 
-            //构造查询参数map
-            Map<String, Object> map = new HashMap<>();
+            Map map = new HashMap();
             map.put("begin", begin);
             map.put("end", end);
+            map.put("status", Orders.COMPLETED);
 
-            Double turnover = orderMapper.getTurnoverByDate(map);
+            Double turnover = orderMapper.sumByMap(map);
             turnoverList.add(turnover == null ? 0.0 : turnover);
         }
 
@@ -80,19 +81,17 @@ public class ReportServiceImpl implements ReportService {
             LocalDateTime begin = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime end = LocalDateTime.of(date, LocalTime.MAX);
 
-            //构造查询参数map，查询当日新增用户
-            Map<String, Object> map = new HashMap<>();
+            Map map = new HashMap();
             map.put("begin", begin);
             map.put("end", end);
 
-            Integer newUsers = userMapper.countNewUsers(map);
+            Integer newUsers = userMapper.countByMap(map);
             newUserList.add(newUsers == null ? 0 : newUsers);
 
-            //构造查询参数map，查询截至当日的累计用户
-            Map<String, Object> totalMap = new HashMap<>();
+            Map totalMap = new HashMap();
             totalMap.put("end", end);
 
-            Integer totalUsers = userMapper.countTotalUsers(totalMap);
+            Integer totalUsers = userMapper.countByMap(totalMap);
             totalUserList.add(totalUsers == null ? 0 : totalUsers);
         }
 
@@ -122,15 +121,15 @@ public class ReportServiceImpl implements ReportService {
             LocalDateTime begin = LocalDateTime.of(date, LocalTime.MIN);
             LocalDateTime end = LocalDateTime.of(date, LocalTime.MAX);
 
-            //构造查询参数map
-            Map<String, Object> map = new HashMap<>();
+            Map map = new HashMap();
             map.put("begin", begin);
             map.put("end", end);
 
-            Integer orderCount = orderMapper.countOrders(map);
+            Integer orderCount = orderMapper.countByMap(map);
             orderCountList.add(orderCount == null ? 0 : orderCount);
 
-            Integer validOrderCount = orderMapper.countValidOrders(map);
+            map.put("status", Orders.COMPLETED);
+            Integer validOrderCount = orderMapper.countByMap(map);
             validOrderCountList.add(validOrderCount == null ? 0 : validOrderCount);
         }
 
@@ -138,12 +137,14 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime begin = LocalDateTime.of(dateList.get(0), LocalTime.MIN);
         LocalDateTime end = LocalDateTime.of(dateList.get(dateList.size() - 1), LocalTime.MAX);
 
-        Map<String, Object> totalMap = new HashMap<>();
+        Map totalMap = new HashMap();
         totalMap.put("begin", begin);
         totalMap.put("end", end);
 
-        Integer totalOrderCount = orderMapper.countOrders(totalMap);
-        Integer validOrderCount = orderMapper.countValidOrders(totalMap);
+        Integer totalOrderCount = orderMapper.countByMap(totalMap);
+
+        totalMap.put("status", Orders.COMPLETED);
+        Integer validOrderCount = orderMapper.countByMap(totalMap);
 
         totalOrderCount = totalOrderCount == null ? 0 : totalOrderCount;
         validOrderCount = validOrderCount == null ? 0 : validOrderCount;
@@ -167,12 +168,10 @@ public class ReportServiceImpl implements ReportService {
         LocalDateTime begin = LocalDateTime.of(beginDate, LocalTime.MIN);
         LocalDateTime end = LocalDateTime.of(endDate, LocalTime.MAX);
 
-        //构造查询参数map
-        Map<String, Object> map = new HashMap<>();
+        Map map = new HashMap();
         map.put("begin", begin);
         map.put("end", end);
 
-        //查询销量排名top10的商品
         List<Map<String, Object>> top10List = orderMapper.selectTop10(map);
 
         List<String> nameList = new ArrayList<>();

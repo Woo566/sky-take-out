@@ -34,16 +34,11 @@ public interface OrderMapper {
     @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
     List<Orders> getByStatusAndOrdertimeLT(Integer status, LocalDateTime orderTime);
 
-    //根据日期范围查询订单营业额
-    double getTurnoverByDate(Map<String, Object> map);
-
-    //根据日期范围查询订单数量
-    Integer countOrders(Map<String, Object> map);
-
-    //根据日期范围查询有效订单数量
-    Integer countValidOrders(Map<String, Object> map);
-
     //根据日期范围查询Top10菜品
-    List<Map<String, Object>> selectTop10(Map<String, Object> map);
+    List<Map<String, Object>> selectTop10(Map map);
+
+    Integer countByMap(Map map);
+
+    Double sumByMap(Map map);
 
 }

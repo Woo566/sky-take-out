@@ -14,23 +14,26 @@ import org.springframework.stereotype.Component;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 
-//自定义切面类，实现公告字段自动填充
+//自定义切面类，实现公共字段自动填充
 @Component
 @Aspect
 @Slf4j
-public class AutiFillAspect {
+public class AutoFillAspect {
 
     //切入点
     @Pointcut("execution(* com.sky.mapper.*.*(..)) && @annotation(com.sky.annotation.AutoFill)")
-    public void AutiFillPointcut(){}
+    public void autoFillPointcut(){}
 
-    @Before("AutiFillPointcut()")
-    public void autiFill(JoinPoint joinPoint){
+    @Before("autoFillPointcut()")
+    public void autoFill(JoinPoint joinPoint){
         MethodSignature signature=(MethodSignature)joinPoint.getSignature();//方法签名对象
         AutoFill autoFill=signature.getMethod().getAnnotation(AutoFill.class);//获得方法上的注解对象
         OperationType operationType=autoFill.value();//获得数据库操作类型
         //获取到当前被拦截的方法的参数--实体对象
         Object[] args =joinPoint.getArgs();
+        if(args == null || args.length == 0){
+            return;
+        }
         Object entity = args[0];
 
         //准备赋值的数据
@@ -52,7 +55,7 @@ public class AutiFillAspect {
                 setUpdateTime.invoke(entity,now);
                 setUpdateUser.invoke(entity,currentId);
             } catch (Exception e) {
-                e.printStackTrace();
+                log.error("公共字段自动填充失败[INSERT]：{}", e.getMessage());
             }
         }else if(operationType == OperationType.UPDATE){
             //为2个公共字段赋值
@@ -63,7 +66,7 @@ public class AutiFillAspect {
                 setUpdateTime.invoke(entity,now);
                 setUpdateUser.invoke(entity,currentId);
             } catch (Exception e) {
-                e.printStackTrace();
+                log.error("公共字段自动填充失败[UPDATE]：{}", e.getMessage());
             }
         }
 
