@@ -4,6 +4,8 @@ import com.sky.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.Map;
+
 @Mapper
 public interface UserMapper {
     /**
@@ -17,5 +19,10 @@ public interface UserMapper {
      */
     void insert(User user);
 
+    //根据时间范围统计新增用户数量
+    Integer countNewUsers(Map<String, Object> map);
+
+    //统计截至指定时间的累计用户数量
+    Integer countTotalUsers(Map<String, Object> map);
 
 }

@@ -32,4 +32,22 @@ public interface OrderMapper {
     //根据订单状态和下单时间查询订单
     @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
     List<Orders> getByStatusAndOrdertimeLT(Integer status, LocalDateTime orderTime);
+
+    //根据日期范围查询订单营业额
+    @Select("select COALESCE(sum(amount),0)\n" +
+            "from orders\n" +
+            "where order_time between #{begin} and #{end} and status = 5")
+    double getTurnoverByDate(LocalDateTime begin, LocalDateTime end);
+
+    //根据日期范围查询订单数量
+    @Select("select count(*) from orders where order_time between #{begin} and #{end}")
+    Integer countOrders(LocalDateTime begin, LocalDateTime end);
+
+    //根据日期范围查询有效订单数量
+    @Select("select count(*) from orders where order_time between #{begin} and #{end} and status = 5")
+    Integer countValidOrders(LocalDateTime begin, LocalDateTime end);
+
+    //根据日期范围查询Top10菜品
+    List<java.util.Map<String, Object>> selectTop10(LocalDateTime begin, LocalDateTime end);
+
 }
