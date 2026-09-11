@@ -8,6 +8,7 @@ import com.sky.result.Result;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,4 +49,27 @@ public class OrderController {
         orderService.reminder(id);
         return Result.success();
     }
+
+    //取消订单
+    @DeleteMapping("/cancel/{id}")
+    public Result<String> cancel(@PathVariable Long id) {
+        orderService.cancel(id);
+        return Result.success();
+    }
+
+    //再来一单
+    @PostMapping("/repetition/{id}")
+    public Result<String> repetition(@PathVariable Long id) {
+        orderService.repetition(id);
+        return Result.success();
+    }
+
+    //查询订单详情
+    @GetMapping("/orderDetail/{id}")
+    public Result<OrderVO> orderDetail(@PathVariable Long id) {
+        OrderVO orderVO = orderService.getDetail(id);
+        return Result.success(orderVO);
+    }
+
+
 }

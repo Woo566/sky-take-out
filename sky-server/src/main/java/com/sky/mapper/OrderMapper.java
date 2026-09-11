@@ -22,7 +22,6 @@ public interface OrderMapper {
      */
     void update(Orders orders);
 
-
     //分页查询订单历史
     List<Orders> historyOrders(OrdersPageQueryDTO ordersPageQueryDTO);
 
