@@ -21,6 +21,7 @@ import com.sky.mapper.ShoppingCartMapper;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import com.sky.websocket.WebSocketServer;
@@ -492,5 +493,24 @@ public class OrderServiceImpl implements OrderService {
         BeanUtils.copyProperties(orders, orderVO);
         orderVO.setOrderDetailList(orderDetailList);
         return orderVO;
+    }
+
+    @Override
+    public OrderStatisticsVO statistics() {
+        Map map = new HashMap();
+        map.put("status", Orders.TO_BE_CONFIRMED);
+        Integer toBeConfirmed = orderMapper.countByMap(map);
+
+        map.put("status", Orders.CONFIRMED);
+        Integer confirmed = orderMapper.countByMap(map);
+
+        map.put("status", Orders.DELIVERY_IN_PROGRESS);
+        Integer deliveryInProgress = orderMapper.countByMap(map);
+
+        return OrderStatisticsVO.builder()
+                .toBeConfirmed(toBeConfirmed == null ? 0 : toBeConfirmed)
+                .confirmed(confirmed == null ? 0 : confirmed)
+                .deliveryInProgress(deliveryInProgress == null ? 0 : deliveryInProgress)
+                .build();
     }
 }

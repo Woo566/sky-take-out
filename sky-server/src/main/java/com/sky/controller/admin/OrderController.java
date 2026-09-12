@@ -70,6 +70,7 @@ public class OrderController {
     //各个状态的订单数量统计
     @GetMapping("/statistics")
     public Result<OrderStatisticsVO> statistics() {
-        return null;
+        OrderStatisticsVO orderStatisticsVO = orderService.statistics();
+        return Result.success(orderStatisticsVO);
     }
 }
