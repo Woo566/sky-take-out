@@ -34,7 +34,6 @@ public class WebSocketServer {
 
     /**
      * 收到客户端消息后调用的方法
-     *
      * @param message 客户端发送过来的消息
      */
     @OnMessage
@@ -44,7 +43,6 @@ public class WebSocketServer {
 
     /**
      * 连接关闭调用的方法
-     *
      * @param sid
      */
     @OnClose
@@ -55,7 +53,6 @@ public class WebSocketServer {
 
     /**
      * 群发
-     *
      * @param message
      */
     public void sendToAllClient(String message) {
