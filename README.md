@@ -1,129 +1,322 @@
+# Sky Takeout (苍穹外卖)
 
+一个基于 Spring Boot 2.7.3 的外卖平台后端项目，包含**管理后台 API** 和 **微信小程序 C 端 API**，配套 Vue 管理后台前端（已编译）和 Uni-app 小程序前端源码。
 
-# Sky Takeout (苍穹外卖) 项目文档
+## 技术栈
 
-这是一个功能完善的**外卖订单管理后台系统**与**微信小程序用户端**。项目采用前后端分离架构，后端基于 Spring Boot 构建，前端管理后台基于 Vue.js + Element UI 构建，用户端小程序基于 Uni-app 构建。
+| 分类 | 技术 | 版本 | 说明 |
+|------|------|------|------|
+| 语言 | JDK | 1.8+ | - |
+| 框架 | Spring Boot | 2.7.3 | 主框架 |
+| ORM | MyBatis-Plus | - | 简化单表 CRUD，XML 写复杂 SQL |
+| 分页 | PageHelper | 1.3.0 | 插件式分页 |
+| 连接池 | Druid | 1.2.1 | 数据库连接池 |
+| 数据库 | MySQL | 8.0 | 数据库 |
+| 缓存 | Redis | - | 店铺状态/菜品缓存 |
+| 鉴权 | JWT (jjwt) | 0.9.1 | 区分 admin/user 两套 Token |
+| AOP | AspectJ | 1.9.4 | 自动填充 createTime/updateTime 等字段 |
+| 文件存储 | 腾讯云 COS | - | 菜品图片上传 |
+| 支付 | 微信支付 V3 | 0.4.8 | Native (扫码) + JSAPI (小程序) |
+| Excel | Apache POI | 3.16 | 销售报表导出 |
+| API 文档 | Knife4j | 3.0.2 | Swagger 增强 UI |
+| JSON | Jackson + FastJSON | 1.2.76 | 统一日期格式处理 |
+| 工具 | Lombok / commons-lang | 1.18.20 / 2.6 | - |
+| 实时通信 | WebSocket | - | 催单/订单状态推送 |
+| 定时任务 | Spring @Scheduling | - | 超时订单取消、自动完成派送 |
 
-## 📋 项目简介
+## Maven 坐标与模块
 
-本项目旨在提供一个完整的餐饮管理解决方案。商家可以通过管理后台处理菜品、套餐、订单，并查看经营数据；顾客可以通过微信小程序进行点餐、支付、查看订单等操作。
-
-## 🛠 技术栈
-
-*   **后端框架**: Spring Boot
-*   **项目管理工具**: Maven
-*   **数据库**: MySQL 8.0
-*   **ORM 框架**: MyBatis (Mapper XML)
-*   **缓存**: Redis
-*   **前端框架**: Vue.js 2/3 + Element UI
-*   **小程序框架**: Uni-app (微信小程序)
-*   **文件存储**: 腾讯云对象存储 (COS)
-*   **支付集成**: 微信支付 (Native & JSAPI)
-*   **安全认证**: JWT (JSON Web Token)
-*   **实时通信**: WebSocket (用于催单等实时通知)
-*   **服务器**: Nginx (静态资源服务与反向代理)
-
-## 📂 项目结构
-
-项目按职责分为多个模块：
-
-```text
-sky-wm/
-├── sky-common/            # 公共模块
-│   ├── constant/          # 常量定义 (状态码、、自动填充字段等)
-│   ├── context/           # 上下文工具 (如基于ThreadLocal的当前用户获取)
-│   ├── exception/         # 自定义异常类
-│   ├── json/              # JSON处理配置 (Jackson)
-│   ├── properties/        # 配置属性类 (JWT, 微信, 腾讯云COS)
-│   ├── result/            # 统一返回结果封装
-│   └── utils/             # 工具类 (JWT, HttpClient, 微信支付, COS上传等)
-│
-├── sky-pojo/              # 实体与数据传输对象模块
-│   ├── dto/               # 数据传输对象 (用于接口请求参数)
-│   ├── entity/            # 实体类 (数据库映射)
-│   └── vo/                # 视图对象 (用于接口返回展示)
-│
-├── sky-server/            # 核心业务模块
-│   ├── annotation/        # 自定义注解 (如 @AutoFill)
-│   ├── aspect/            # AOP 切面 (自动填充切面)
-│   ├── config/            # 配置类 (WebSocket, Redis, MVC, COS)
-│   ├── controller/        # 控制器
-│   │   ├── admin/         # 管理后台接口
-│   │   └── user/          # C端用户接口
-│   ├── handler/           # 全局异常处理器
-│   ├── interceptor/       # JWT 拦截器 (管理员与用户)
-│   ├── mapper/            # MyBatis Mapper 接口
-│   ├── service/           # 业务逻辑层
-│   │   └── impl/          # 服务实现类
-│   ├── task/              # 定时任务 (订单超时处理)
-│   ├── utils/             # WebSocket 服务端
-│   └── resources/         # 配置文件与 Mapper XML
-│
-├── mp-weixin/             # 微信小程序前端源码
-│
-├── Nginx/                 # 预编译的管理后台前端静态资源
-│   └── nginx-1.20.2/      # 包含配置好的 Nginx 及前端资源
-│
-└── SQL/                   # 数据库脚本
-    └── sky.sql            # 数据库结构与初始数据
+```xml
+<groupId>com.sky</groupId>
+<artifactId>sky-take-out</artifactId>
+<version>1.0-SNAPSHOT</version>
+<packaging>pom</packaging>
 ```
 
-## ✨ 核心功能
+### 模块划分
 
-### 1. 员工管理 (后台)
-*   **认证**: 员工登录、登出 (JWT鉴权)。
-*   **操作**: 员工信息的增删改查、账号状态启用/禁用。
+```
+sky-take-out/                      # 父工程 (pom)
+├── sky-common/                    # 公共模块 (被 sky-server 依赖)
+│   └── com/sky/
+│       ├── constant/              # 常量
+│       │   ├── AutoFillConstant       # 自动填充字段名
+│       │   ├── JwtClaimsConstant      # JWT Claims Key (empId/userId)
+│       │   ├── MessageConstant        # 错误/提示消息
+│       │   ├── PasswordConstant       # 默认密码 123456
+│       │   └── StatusConstant         # 启用/禁用/售卖状态
+│       ├── context/               # ThreadLocal 持有者
+│       │   └── BaseContext            # 当前登录员工/用户 ID
+│       ├── enumeration/           # 枚举
+│       │   └── OperationType          # INSERT / UPDATE
+│       ├── exception/             # 自定义异常 (14+)
+│       │   ├── BaseException          # 基础异常
+│       │   ├── LoginFailedException   # 登录失败
+│       │   ├── AccountNotFoundException / AccountLockedException / PasswordErrorException
+│       │   ├── UserNotLoginException
+│       │   ├── DeletionNotAllowedException
+│       │   ├── OrderBusinessException / ShoppingCartBusinessException
+│       │   ├── AddressBookBusinessException
+│       │   └── ...
+│       ├── json/                  # JSON 配置
+│       │   └── JacksonObjectMapper    # 统一日期格式 yyyy-MM-dd HH:mm:ss
+│       ├── properties/            # @ConfigurationProperties
+│       │   ├── JwtProperties          # admin/user 两套密钥与过期时间
+│       │   ├── WeChatProperties       # appid + secret
+│       │   └── TencentcosOssProperties # region / secretId / secretKey / bucket
+│       ├── result/                # 统一返回
+│       │   ├── Result<T>              # {code, msg, data}
+│       │   └── PageResult<T>           # {total, records}
+│       └── utils/                 # 工具类
+│           ├── JwtUtil                # JWT 生成/解析
+│           ├── HttpClientUtil         # HTTP GET/POST
+│           ├── TencentCosUtil          # COS 文件上传
+│           └── WeChatPayUtil          # 微信支付下单/退款
+│
+├── sky-pojo/                      # POJO 模块 (被 sky-server 依赖)
+│   └── com/sky/
+│       ├── dto/                   # 请求参数 DTO
+│       ├── entity/                # 数据库实体 (11 个)
+│       │   ├── Employee               # 员工
+│       │   ├── User                   # C 端用户
+│       │   ├── Category               # 分类 (菜品/套餐)
+│       │   ├── Dish + DishFlavor      # 菜品 + 口味
+│       │   ├── Setmeal + SetmealDish  # 套餐 + 套餐菜品关联
+│       │   ├── Orders + OrderDetail   # 订单 + 订单明细
+│       │   ├── ShoppingCart           # 购物车
+│       │   └── AddressBook            # 地址簿
+│       └── vo/                    # 响应 VO
+│
+└── sky-server/                    # 启动模块 (Spring Boot Application)
+    ├── main/
+    │   ├── java/com/sky/
+    │   │   ├── SkyApplication.java          # @SpringBootApplication + @EnableScheduling + @EnableCaching
+    │   │   ├── annotation/
+    │   │   │   └── AutoFill.java                 # 自动填充注解
+    │   │   ├── aspect/
+    │   │   │   └── AutoFillAspect.java           # 拦截 Mapper 的 INSERT/UPDATE 方法自动填充
+    │   │   ├── config/
+    │   │   │   ├── WebMvcConfiguration.java       # 注册拦截器 + 资源处理器
+    │   │   │   ├── RedisConfiguration.java        # RedisTemplate 序列化配置
+    │   │   │   ├── WebSocketConfiguration.java    # WebSocket 端点注册
+    │   │   │   └── CosConfiguration.java          # 腾讯云 COS Bean
+    │   │   ├── controller/
+    │   │   │   ├── admin/                        # ========= 管理后台接口 =========
+    │   │   │   │   ├── EmployeeController         # 员工登录/登出/CRUD
+    │   │   │   │   ├── CategoryController         # 分类 CRUD
+    │   │   │   │   ├── DishController             # 菜品 CRUD + 启停售
+    │   │   │   │   ├── SetmealController          # 套餐 CRUD + 启停售
+    │   │   │   │   ├── OrderController            # 订单搜索/确认/拒单/派送/完成
+    │   │   │   │   ├── ShopController             # 店铺营业状态
+    │   │   │   │   ├── CommonController           # 文件上传 (COS)
+    │   │   │   │   ├── WorkSpaceController        # 今日数据概览
+    │   │   │   │   └── ReportController           # 营业额/订单/用户/Top10 报表 + Excel 导出
+    │   │   │   └── user/                         # ========= C 端接口 =========
+    │   │   │       ├── UserController             # 微信登录 (code2session)
+    │   │   │       ├── AddressBookController      # 地址簿 CRUD + 设默认
+    │   │   │       ├── CategoryController         # 分类列表
+    │   │   │       ├── DishController             # 菜品列表 + 按分类
+    │   │   │       ├── SetmealController          # 套餐列表 + 按分类
+    │   │   │       ├── ShoppingCartController     # 购物车增删改查清空
+    │   │   │       ├── OrderController            # 下单/支付/历史订单/取消/再来一单
+    │   │   │       └── ShopController             # 查询营业状态
+    │   │   ├── handler/
+    │   │   │   └── GlobalExceptionHandler.java   # 全局异常处理
+    │   │   ├── interceptor/
+    │   │   │   ├── JwtTokenAdminInterceptor.java    # 管理端拦截 /admin/**
+    │   │   │   └── JwtTokenUserInterceptor.java     # 用户端拦截 /user/**
+    │   │   ├── mapper/
+    │   │   ├── service/ + service/impl/
+    │   │   │   ├── EmployeeService           # 员工管理
+    │   │   │   ├── CategoryService           # 分类管理
+    │   │   │   ├── DishService               # 菜品管理 (含口味)
+    │   │   │   ├── SetmealService            # 套餐管理
+    │   │   │   ├── UserService               # 用户/微信登录
+    │   │   │   ├── AddressBookService        # 地址簿
+    │   │   │   ├── ShoppingCartService       # 购物车
+    │   │   │   ├── OrderService              # 下单/支付/订单流程
+    │   │   │   ├── WorkspaceService          # 工作台统计
+    │   │   │   └── ReportService             # 报表生成 + POI 导出
+    │   │   ├── task/
+    │   │   │   └── OrderTask.java                # 定时任务
+    │   │   │       ├── processTimeoutOrder()     # 每分钟扫描超时未支付订单取消
+    │   │   │       └── processDeliveryOrder()    # 每小时扫描当日派送中订单自动完成
+    │   │   └── websocket/ (或 utils/)
+    │   │       └── WebSocketServer.java          # 催单/通知推送
+    │   └── resources/
+    │       ├── application.yml                 # 主配置 (端口 8080)
+    │       ├── application-dev.yml             # 开发环境配置
+    │       └── mapper/*.xml                    # MyBatis XML
+```
 
-### 2. 分类与菜品管理 (后台)
-*   **分类管理**: 维护菜品分类 (如"热销", "主食", "饮料")。
-*   **菜品管理**: 菜品信息的增删改查，包含口味选项 (DishFlavor)、图片上传 (对接COS)、起售/停售状态。
+## 项目结构（外层）
 
-### 3. 套餐管理 (后台)
-*   **套餐管理**: 将多个菜品打包成套餐进行销售，管理套餐与菜品的关联关系。
+```
+sky-take-out/
+├── sky-common/          # 公共模块
+├── sky-pojo/            # POJO 模块
+├── sky-server/          # 启动模块（后端核心）
+├── mp-weixin/           # 微信小程序前端源码（Uni-app）
+├── Nginx/nginx-1.20.2/  # 预编译管理后台前端 (html/sky) + Nginx
+├── SQL/sky.sql          # 数据库建表 + 初始数据
+└── README.md
+```
 
-### 4. 订单管理 (后台 & C端)
-*   **下单流程**: 地址簿管理、购物车管理、订单提交。
-*   **订单支付**: 对接微信支付。
-*   **后台调度**: 
-    *   自动取消超时未支付订单 (定时任务)。
-    *   自动完成当天派送订单 (定时任务)。
-*   **后台操作**: 接单、拒单、开始派送、完成订单、催单处理。
+## 核心功能
 
-### 5. 数据统计 (后台)
-*   **工作台**: 展示今日概览 (营业额、订单量、新增用户等)。
-*   **财务报表**: 营业额统计、用户统计、订单统计、销售Top10报表导出。
-*   **总览**: 菜品/套餐在售/停售数量统计。
+### 管理后台 (`/admin/**`)
 
-### 6. 用户端 (微信小程序)
-*   **首页**: 浏览分类、菜品、套餐。
-*   **购物车**: 商品的添加、减少、清空。
-*   **订单**: 下单、支付、查看历史订单、取消/再来一单。
-*   **个人中心**: 地址管理、登录授权。
+| 模块 | 功能 |
+|------|------|
+| 员工 | 登录/登出 (JWT)、分页查询、新增、启用/禁用、修改密码 |
+| 分类 | 菜品/套餐分类 CRUD、启用/禁用（存在关联菜品/套餐时禁止删除） |
+| 菜品 | CRUD 含多口味、图片上传 (腾讯云 COS)、起售/停售、缓存刷新 |
+| 套餐 | CRUD 含菜品关联、起售/停售、缓存刷新 |
+| 订单 | 按号/手机号查询、确认接单、拒单、派送、完成、取消 |
+| 店铺 | 营业状态设置与查询（Redis 缓存） |
+| 工作台 | 今日营业额/订单量/新增用户/有效订单数 |
+| 报表 | 营业额统计、用户统计、订单统计、销售 Top10、Excel 导出 (POI) |
 
-## 🚀 快速开始
+### C 端用户 (`/user/**`)
 
-### 环境准备
-*   JDK 1.8+
-*   Maven 3.6+
-*   MySQL 8.0
-*   Redis
-*   腾讯云账号 (获取 SecretId, SecretKey, BucketName 用于图片存储)
-*   微信开放平台账号 (获取 AppId, MchId 用于支付)
+| 模块 | 功能 |
+|------|------|
+| 用户 | 微信 code2session 静默登录 |
+| 地址簿 | CRUD、设置默认地址 |
+| 浏览 | 按分类查菜品/套餐、查看详情 |
+| 购物车 | 添加/减少/删除/清空（Redis 存储） |
+| 下单 | 提交订单 → 微信支付 (JSAPI) → 订单状态流转 |
+| 订单 | 历史订单、取消订单、再来一单 |
+| 催单 | WebSocket 实时推送给后台 |
 
-### 初始化数据库
-执行 `SQL/sky.sql` 脚本创建数据库表及初始数据（包含管理员账号）。
+## 订单状态流转
 
-### 配置后端
-修改 `sky-server/src/main/resources/application.yml` 或创建对应的开发配置文件，配置数据库连接、Redis、微信支付及腾讯云COS密钥。
+```
+[待付款] ──支付──▶ [待接单] ──接单──▶ [派送中] ──完成──▶ [已完成]
+   │                                                         ▲
+   └────────── 超时未支付 (15min) ──▶ [已取消]                   │
+                                                               │
+                 拒单 ──▶ [已取消] ──退款 ◀────────────────────┘
+```
 
-### 运行后端
-直接运行 `sky-server` 模块下的 `SkyApplication` main方法。
+- **超时取消**：`OrderTask.processTimeoutOrder()` 每 5 分钟扫描一次，超过 15 分钟未支付自动取消
+- **自动完成**：`OrderTask.processDeliveryOrder()` 每小时扫描当日 14 天前仍在派送中的订单自动完成
 
-### 运行前端 (管理后台)
-进入 `Nginx/nginx-1.20.2/` 目录，启动 Nginx，或者使用 Vue CLI 将 `Nginx/html/sky` 目录下的前端源码重新构建并部署。
+## 快速开始
 
-### 运行小程序
-使用 HBuilderX 打开 `mp-weixin` 目录，配置好微信小程序 AppID 后进行运行或发行。
+### 环境要求
 
-## 📝 协议
-本项目仅供学习使用。
+- **JDK** 1.8
+- **Maven** 3.6+
+- **MySQL** 8.0
+- **Redis** 5.0+
+- **微信小程序 AppID** (用于用户登录 + JSAPI 支付)
+- **微信商户号** (用于 Native/JSAPI 支付)
+- **腾讯云 COS** (SecretId / SecretKey / BucketName / Region)
+
+### 1. 初始化数据库
+
+```bash
+# 进入 MySQL
+mysql -uroot -p
+
+# 执行脚本
+source SQL/sky.sql;
+```
+
+脚本会创建 `sky_take_out` 数据库，建表并插入初始数据（含管理员账号）。
+
+### 2. 配置 `application-dev.yml`
+
+默认配置如下，请根据自己的环境修改：
+
+```yaml
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: sky_take_out
+    username: root
+    password: 555666       # ← 改成你的 MySQL 密码
+  redis:
+    host: localhost
+    port: 6379
+  tencentcos:
+    region: ap-shanghai
+    secret-id: AKIDxxxxxxxxxxxx        # ← 改成你的
+    secret-key: xxxxxxxxxxxxxxxx       # ← 改成你的
+    bucket-name: your-bucket-name      # ← 改成你的
+  wechat:
+    appid: wx9c83aa0521204b3a          # ← 改成你的
+    secret: xxxxxxxxxxxxxxxx           # ← 改成你的
+```
+
+> ⚠️ **请不要将真实密钥提交到公开仓库**。建议将 `application-dev.yml` 加入 `.gitignore` 或使用环境变量占位。
+
+### 3. 运行后端
+
+直接运行主类：
+
+```
+sky-server/src/main/java/com/sky/SkyApplication.java
+```
+
+启动后访问：
+
+- API 根路径：http://localhost:8080
+- Knife4j 文档：http://localhost:8080/doc.html
+
+### 4. 默认管理员账号
+
+```
+用户名: admin
+密码:   123456
+```
+
+### 5. 运行管理后台前端
+
+管理后台前端已经预编译，位于 `Nginx/nginx-1.20.2/html/sky/`。
+
+```bash
+# Windows
+cd Nginx\nginx-1.20.2
+start nginx
+
+# 浏览器访问
+http://localhost/
+```
+
+> 如果源码有修改，需要用 Vue CLI 重新 build 并替换 `html/sky/` 下的文件。
+
+### 6. 运行微信小程序
+
+使用 **HBuilderX** 打开 `mp-weixin/` 目录：
+
+1. 配置 `manifest.json` 中的微信小程序 AppID
+2. 运行 → 运行到小程序模拟器 → 微信开发者工具
+3. 在微信开发者工具中编译预览
+
+## API 路由前缀
+
+| 客户端 | 前缀 | 鉴权方式 | 放行接口 |
+|--------|------|----------|----------|
+| 管理后台 | `/admin/**` | JWT (`token`) | `/admin/employee/login` |
+| C 端小程序 | `/user/**` | JWT (`authentication`) | `/user/user/login`、浏览类接口 |
+
+## 数据库主要表
+
+| 表名 | 说明 |
+|------|------|
+| `employee` | 后台员工 |
+| `user` | C 端用户 |
+| `category` | 分类 (菜品/套餐) |
+| `dish` + `dish_flavor` | 菜品 + 口味 |
+| `setmeal` + `setmeal_dish` | 套餐 + 菜品关联 |
+| `orders` + `order_detail` | 订单 + 订单明细 |
+| `shopping_cart` | 购物车 |
+| `address_book` | 地址簿 |
+
+## License
+
+仅供学习交流使用。
