@@ -20,6 +20,9 @@ public class ShopController {
     @GetMapping("/status")
     public Result GetStatus() {
         Integer shopStatus = (Integer) redisTemplate.opsForValue().get("shopStatus");
+        if (shopStatus == null) {
+            return Result.error("店铺状态不存在");
+        }
         return  Result.success(shopStatus);
     }
 }

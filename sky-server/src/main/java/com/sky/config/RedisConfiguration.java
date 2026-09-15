@@ -19,13 +19,6 @@ public class RedisConfiguration {
         redisTemplate.setConnectionFactory(redisConnectionFactory);
         // 设置 redis key 的序列化器
         redisTemplate.setKeySerializer(new StringRedisSerializer());
-        // 设置 redis value 的序列化器
-        redisTemplate.setValueSerializer(new StringRedisSerializer());
-        // 设置 redis hash key 的序列化器
-        redisTemplate.setHashKeySerializer(new StringRedisSerializer());
-        // 设置 redis hash value 的序列化器
-        redisTemplate.setHashValueSerializer(new StringRedisSerializer());
-        redisTemplate.afterPropertiesSet();
         return redisTemplate;
     }
 
