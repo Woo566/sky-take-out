@@ -1,15 +1,10 @@
 package com.sky.config;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
@@ -18,27 +13,18 @@ public class RedisConfiguration {
 
     @Bean
     public RedisTemplate redisTemplate(RedisConnectionFactory redisConnectionFactory){
-        log.info("开始创建redis模板对象...");
+        log.info("开始创建 redis 模板对象...");
         RedisTemplate redisTemplate = new RedisTemplate();
+        // 设置 redis 的连接工厂对象
         redisTemplate.setConnectionFactory(redisConnectionFactory);
-
-        StringRedisSerializer stringRedisSerializer = new StringRedisSerializer();
-        // key和hashKey用字符串序列化
-        redisTemplate.setKeySerializer(stringRedisSerializer);
-        redisTemplate.setHashKeySerializer(stringRedisSerializer);
-
-        // value和hashValue用Jackson JSON序列化，支持对象
-        Jackson2JsonRedisSerializer<Object> jsonSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
-        // 配置ObjectMapper，解决日期、null值等问题
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        mapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance,
-                ObjectMapper.DefaultTyping.NON_FINAL);
-        jsonSerializer.setObjectMapper(mapper);
-
-        redisTemplate.setValueSerializer(jsonSerializer);
-        redisTemplate.setHashValueSerializer(jsonSerializer);
-        // 初始化参数（最好加上）
+        // 设置 redis key 的序列化器
+        redisTemplate.setKeySerializer(new StringRedisSerializer());
+        // 设置 redis value 的序列化器
+        redisTemplate.setValueSerializer(new StringRedisSerializer());
+        // 设置 redis hash key 的序列化器
+        redisTemplate.setHashKeySerializer(new StringRedisSerializer());
+        // 设置 redis hash value 的序列化器
+        redisTemplate.setHashValueSerializer(new StringRedisSerializer());
         redisTemplate.afterPropertiesSet();
         return redisTemplate;
     }
