@@ -1,127 +1,344 @@
-# Sky Takeout Project Documentation
+# Sky Takeout
 
-This is a fully functional **food delivery order management backend system** and **WeChat Mini Program user client**. The project adopts a front-end/back-end separated architecture. The back-end is built on Spring Boot, the front-end management console is built on Vue.js + Element UI, and the user-end mini program is built on Uni-app.
+A food delivery platform backend project built on Spring Boot 2.7.3, providing **Admin APIs** and **WeChat Mini Program C-side APIs**, along with a pre-compiled Vue admin frontend and Uni-app Mini Program source code.
 
-## 📋 Project Introduction
+## Tech Stack
 
-This project aims to provide a complete catering management solution. Merchants can handle dishes, set meals, and orders through the management console, and view business data; customers can place orders, pay, view orders, etc., through the WeChat Mini Program.
+| Category | Technology | Version | Notes |
+|----------|------------|---------|-------|
+| Language | JDK | 1.8+ | - |
+| Framework | Spring Boot | 2.7.3 | Core framework |
+| ORM | MyBatis-Plus | - | Simplifies single-table CRUD; XML for complex SQL |
+| Pagination | PageHelper | 1.3.0 | Plugin-based pagination |
+| Connection Pool | Druid | 1.2.1 | Database connection pool |
+| Database | MySQL | 8.0 | Primary database |
+| Cache | Redis | - | Shop status / dish caching |
+| Auth | JWT (jjwt) | 0.9.1 | Separate admin/user token schemes |
+| AOP | AspectJ | 1.9.4 | Auto-fills `createTime` / `updateTime` etc. |
+| File Storage | Tencent Cloud COS | - | Dish image uploads |
+| Payment | WeChat Pay V3 | 0.4.8 | Native (QR) + JSAPI (Mini Program) |
+| Excel | Apache POI | 3.16 | Sales report export |
+| API Docs | Knife4j | 3.0.2 | Enhanced Swagger UI |
+| JSON | Jackson + FastJSON | 1.2.76 | Unified date formatting |
+| Utilities | Lombok / commons-lang | 1.18.20 / 2.6 | - |
+| Realtime | WebSocket | - | Order reminder / status push |
+| Scheduling | Spring @Scheduling | - | Auto-cancel timeout orders, auto-complete delivery |
 
-## 🛠 Tech Stack
+## Maven Coordinates & Modules
 
-*   **Backend Framework**: Spring Boot
-*   **Project Management Tool**: Maven
-*   **Database**: MySQL 8.0
-*   **ORM Framework**: MyBatis (Mapper XML)
-*   **Cache**: Redis
-*   **Frontend Framework**: Vue.js 2/3 + Element UI
-*   **Mini Program Framework**: Uni-app (WeChat Mini Program)
-*   **File Storage**: Tencent Cloud Object Storage (COS)
-*   **Payment Integration**: WeChat Pay (Native & JSAPI)
-*   **Security Authentication**: JWT (JSON Web Token)
-*   **Real-time Communication**: WebSocket (for real-time notifications such as order reminders)
-*   **Server**: Nginx (Static Resource Service & Reverse Proxy)
-
-## 📂 Project Structure
-
-The project is divided into multiple modules by responsibility:
-
-```text
-sky-wm/
-├── sky-common/            # Common Module
-│   ├── constant/          # Constant Definitions (Status codes, auto-fill fields, etc.)
-│   ├── context/           # Context Utilities (e.g., current user retrieval based on ThreadLocal)
-│   ├── exception/         # Custom Exception Classes
-│   ├── json/              # JSON Processing Configuration (Jackson)
-│   ├── properties/        # Configuration Property Classes (JWT, WeChat, Tencent Cloud COS)
-│   ├── result/            # Unified Return Result Encapsulation
-│   └── utils/             # Utility Classes (JWT, HttpClient, WeChat Pay, COS Upload, etc.)
-│
-├── sky-pojo/              # Entity and Data Transfer Object Module
-│   ├── dto/               # Data Transfer Objects (Used for API request parameters)
-│   ├── entity/            # Entity Classes (Database Mapping)
-│   └── vo/                # View Objects (Used for API return display)
-│
-├── sky-server/            # Core Business Module
-│   ├── annotation/        # Custom Annotations (e.g., @AutoFill)
-│   ├── aspect/            # AOP Aspects (Auto-fill Aspect)
-│   ├── config/            # Configuration Classes (WebSocket, Redis, MVC, COS)
-│   ├── controller/        # Controllers
-│   │   ├── admin/         # Management Console APIs
-│   │   └── user/          # C-side User APIs
-│   ├── handler/           # Global Exception Handler
-│   ├── interceptor/       # JWT Interceptors (Admin & User)
-│   ├── mapper/            # MyBatis Mapper Interfaces
-│   ├── service/           # Business Logic Layer
-│   │   └── impl/          # Service Implementation Classes
-│   ├── task/              # Scheduled Tasks (Order Timeout Handling)
-│   ├── utils/             # WebSocket Server Utils
-│   └── resources/         # Configuration Files & Mapper XML
-│
-├── mp-weixin/             # WeChat Mini Program Frontend Source Code
-│
-├── Nginx/                 # Pre-compiled Management Console Frontend Static Resources
-│   └── nginx-1.20.2/      # Includes pre-configured Nginx & Frontend Resources
-│
-└── SQL/                   # Database Scripts
-    └── sky.sql            # Database Structure & Initial Data
+```xml
+<groupId>com.sky</groupId>
+<artifactId>sky-take-out</artifactId>
+<version>1.0-SNAPSHOT</version>
+<packaging>pom</packaging>
 ```
 
-## ✨ Core Functions
+### Module Layout
 
-### 1. Employee Management (Admin)
-*   **Authentication**: Employee login/logout (JWT Authentication).
-*   **Operations**: CRUD for employee information, enable/disable account status.
+```
+sky-take-out/                      # Parent POM
+├── sky-common/                    # Shared module (depended on by sky-server / sky-pojo)
+│   └── src/main/java/com/sky/
+│       ├── constant/              # Constants
+│       │   ├── AutoFillConstant       # Auto-fill field names
+│       │   ├── JwtClaimsConstant      # JWT claim keys (empId / userId)
+│       │   ├── MessageConstant        # Error / info messages
+│       │   ├── PasswordConstant       # Default password 123456
+│       │   └── StatusConstant         # Enable / disable / on-sale status
+│       ├── context/               # ThreadLocal holder
+│       │   └── BaseContext            # Current login employee / user ID
+│       ├── enumeration/           # Enums
+│       │   └── OperationType          # INSERT / UPDATE
+│       ├── exception/             # Custom exceptions
+│       │   ├── BaseException
+│       │   ├── LoginFailedException
+│       │   ├── AccountNotFoundException / AccountLockedException / PasswordErrorException
+│       │   ├── UserNotLoginException
+│       │   ├── DeletionNotAllowedException
+│       │   ├── OrderBusinessException / ShoppingCartBusinessException
+│       │   ├── AddressBookBusinessException
+│       │   ├── PasswordEditFailedException
+│       │   └── SetmealEnableFailedException
+│       ├── json/                  # JSON config
+│       │   └── JacksonObjectMapper    # Unified date format yyyy-MM-dd HH:mm:ss
+│       ├── properties/            # @ConfigurationProperties
+│       │   ├── JwtProperties          # Admin/user secret keys & TTL
+│       │   ├── WeChatProperties       # AppID + secret
+│       │   └── TencentcosOssProperties # region / secretId / secretKey / bucket
+│       ├── result/                # Unified response
+│       │   ├── Result<T>              # {code, msg, data}
+│       │   └── PageResult<T>           # {total, records}
+│       └── utils/                 # Utilities
+│           ├── JwtUtil                # JWT generation / parsing
+│           ├── HttpClientUtil         # HTTP GET/POST
+│           ├── TencentCosUtil          # COS upload
+│           └── WeChatPayUtil          # WeChat Pay order / refund
+│
+├── sky-pojo/                      # POJO module (depended on by sky-server)
+│   └── src/main/java/com/sky/
+│       ├── entity/                # Database entities (11)
+│       │   ├── Employee
+│       │   ├── User
+│       │   ├── Category
+│       │   ├── Dish + DishFlavor
+│       │   ├── Setmeal + SetmealDish
+│       │   ├── Orders + OrderDetail
+│       │   ├── ShoppingCart
+│       │   └── AddressBook
+│       ├── dto/                   # Request DTOs
+│       │   ├── EmployeeDTO / EmployeeLoginDTO / EmployeePageQueryDTO / PasswordEditDTO
+│       │   ├── UserLoginDTO
+│       │   ├── CategoryDTO / CategoryPageQueryDTO
+│       │   ├── DishDTO / DishPageQueryDTO
+│       │   ├── SetmealDTO / SetmealPageQueryDTO
+│       │   ├── OrdersDTO / OrdersSubmitDTO / OrdersPaymentDTO / OrdersCancelDTO
+│       │   │   ├── OrdersConfirmDTO / OrdersRejectionDTO / OrdersPageQueryDTO
+│       │   ├── ShoppingCartDTO
+│       │   ├── DataOverViewQueryDTO
+│       │   └── GoodsSalesDTO
+│       └── vo/                    # Response VOs
+│           ├── EmployeeLoginVO / UserLoginVO
+│           ├── DishVO / DishItemVO / DishOverViewVO
+│           ├── SetmealVO / SetmealOverViewVO
+│           ├── OrderVO / OrderSubmitVO / OrderPaymentVO / OrderStatisticsVO
+│           │   ├── OrderReportVO / OrderOverViewVO
+│           ├── BusinessDataVO
+│           ├── TurnoverReportVO / UserReportVO / SalesTop10ReportVO
+│           └── ...
+│
+└── sky-server/                    # Boot module (Spring Boot Application)
+    ├── src/main/java/com/sky/
+    │   ├── SkyApplication.java          # @SpringBootApplication + @EnableScheduling + @EnableCaching
+    │   ├── annotation/
+    │   │   └── AutoFill.java                 # Auto-fill annotation
+    │   ├── aspect/
+    │   │   └── AutoFillAspect.java           # Intercepts Mapper INSERT/UPDATE to auto-fill fields
+    │   ├── config/
+    │   │   ├── WebMvcConfiguration.java       # Registers interceptors + resource handlers
+    │   │   ├── RedisConfiguration.java        # RedisTemplate serialization
+    │   │   ├── WebSocketConfiguration.java    # WebSocket endpoint registration
+    │   │   └── CosConfiguration.java          # Tencent Cloud COS Bean
+    │   ├── controller/
+    │   │   ├── admin/                        # ========= Admin APIs =========
+    │   │   │   ├── EmployeeController         # Employee login/logout/CRUD
+    │   │   │   ├── CategoryController         # Category CRUD
+    │   │   │   ├── DishController             # Dish CRUD + on/off sale
+    │   │   │   ├── SetmealController          # Setmeal CRUD + on/off sale
+    │   │   │   ├── OrderController            # Search/confirm/reject/deliver/complete
+    │   │   │   ├── ShopController             # Shop open/close status
+    │   │   │   ├── CommonController           # File upload (COS)
+    │   │   │   ├── WorkSpaceController        # Today's data overview
+    │   │   │   └── ReportController           # Turnover/order/user/Top10 reports + Excel export
+    │   │   └── user/                         # ========= C-side APIs =========
+    │   │       ├── UserController             # WeChat login (code2session)
+    │   │       ├── AddressBookController      # Address book CRUD + set default
+    │   │       ├── CategoryController         # Category list
+    │   │       ├── DishController             # Dish list + by category
+    │   │       ├── SetmealController          # Setmeal list + by category
+    │   │       ├── ShoppingCartController     # Cart add/reduce/delete/clear
+    │   │       ├── OrderController            # Place/pay/list/cancel/reorder
+    │   │       └── ShopController             # Query open/close status
+    │   ├── handler/
+    │   │   └── GlobalExceptionHandler.java   # Global exception handler
+    │   ├── interceptor/
+    │   │   ├── JwtTokenAdminInterceptor.java    # Intercepts /admin/**
+    │   │   └── JwtTokenUserInterceptor.java     # Intercepts /user/**
+    │   ├── mapper/                # MyBatis Mapper interfaces
+    │   ├── service/ + service/impl/
+    │   │   ├── EmployeeService
+    │   │   ├── CategoryService
+    │   │   ├── DishService               # Dish management (incl. flavors)
+    │   │   ├── SetmealService
+    │   │   ├── UserService               # User / WeChat login
+    │   │   ├── AddressBookService
+    │   │   ├── ShoppingCartService
+    │   │   ├── OrderService              # Placement / payment / workflow
+    │   │   ├── WorkspaceService          # Dashboard stats
+    │   │   └── ReportService             # Report generation + POI export
+    │   ├── task/
+    │   │   └── OrderTask.java                # Scheduled tasks
+    │   │       ├── processTimeoutOrder()     # Scan & cancel unpaid timeout orders
+    │   │       └── processDeliveryOrder()    # Scan & auto-complete delivered orders
+    │   └── websocket/
+    │       └── WebSocketServer.java          # Reminder / notification push
+    ├── src/main/resources/
+    │   ├── application.yml                 # Main config (port 8080)
+    │   ├── application-dev.yml             # Dev profile config
+    │   ├── mapper/*.xml                    # MyBatis XML
+    │   ├── db/sky.sql                      # Database schema + seed data
+    │   ├── template/运营数据报表模板.xlsx    # POI report export template
+    │   └── Nginx/nginx-1.20.2/             # Pre-compiled admin frontend (html/sky) + Nginx
+    └── src/test/java/
+        └── POITest.java                    # POI export test
+```
 
-### 2. Category & Dish Management (Admin)
-*   **Category Management**: Maintain dish categories (e.g., "Best Sellers", "Staples", "Drinks").
-*   **Dish Management**: CRUD for dish information, including flavor options (DishFlavor), image upload (Integrated with COS), and on-sale/off-sale status.
+## Top-Level Layout
 
-### 3. Set Meal Management (Admin)
-*   **Set Meal Management**: Package multiple dishes into set meals for sale, manage associations between set meals and dishes.
+```
+sky-take-out/
+├── sky-common/          # Shared module (constants / exceptions / utils / result wrapper)
+├── sky-pojo/            # POJO module (Entity / DTO / VO)
+├── sky-server/          # Boot module (backend core + SQL / Nginx resources)
+├── mp-weixin/           # WeChat Mini Program frontend (Uni-app)
+├── pom.xml              # Parent POM
+└── README.en.md
+```
 
-### 4. Order Management (Admin & C-side)
-*   **Order Placement**: Address book management, shopping cart management, order submission.
-*   **Order Payment**: Integrated WeChat Pay.
-*   **Admin Scheduling**: 
-    *   Automatically cancel overdue unpaid orders (Scheduled Task).
-    *   Automatically complete delivery orders for the day (Scheduled Task).
-*   **Admin Operations**: Accept order, reject order, start delivery, complete order, handle order reminders.
+## Core Features
 
-### 5. Data Statistics (Admin)
-*   **Dashboard**: Display today's overview (Turnover, Order Volume, New Users, etc.).
-*   **Financial Reports**: Turnover statistics, user statistics, order statistics, export of Top 10 sales reports.
-*   **Overview**: Statistics on on-sale/off-sale quantities for dishes/set meals.
+### Admin (`/admin/**`)
 
-### 6. User Client (WeChat Mini Program)
-*   **Home Page**: Browse categories, dishes, and set meals.
-*   **Shopping Cart**: Add, reduce, and clear items.
-*   **Orders**: Place order, pay, view historical orders, cancel/reorder.
-*   **Personal Center**: Address management, login authorization.
+| Module | Features |
+|--------|----------|
+| Employee | Login / logout (JWT), paginated query, add, enable/disable, change password |
+| Category | Dish / setmeal category CRUD, enable/disable (deletion blocked when linked to dishes/setmeals) |
+| Dish | CRUD with multiple flavors, image upload (Tencent COS), on/off sale, cache refresh |
+| Setmeal | CRUD with dish association, on/off sale, cache refresh |
+| Order | Search by number / phone, accept, reject, deliver, complete, cancel |
+| Shop | Open/close status set & query (Redis cache) |
+| Workspace | Today's turnover / orders / new users / valid orders |
+| Report | Turnover, user, order stats, sales Top 10, Excel export (POI) |
 
-## 🚀 Quick Start
+### C-side User (`/user/**`)
 
-### Environment Preparation
-*   JDK 1.8+
-*   Maven 3.6+
-*   MySQL 8.0
-*   Redis
-*   Tencent Cloud Account (Obtain SecretId, SecretKey, BucketName for image storage)
-*   WeChat Open Platform Account (Obtain AppId, MchId for payment)
+| Module | Features |
+|--------|----------|
+| User | WeChat code2session silent login |
+| Address Book | CRUD, set default address |
+| Browse | Query dishes / setmeals by category, view details |
+| Cart | Add / reduce / delete / clear (Redis-backed) |
+| Checkout | Submit order → WeChat Pay (JSAPI) → Order state machine |
+| Orders | History, cancel, reorder |
+| Reminder | WebSocket real-time push to admin |
 
-### Initialize Database
-Execute the `SQL/sky.sql` script to create database tables and initial data (includes admin account).
+## Order State Machine
 
-### Configure Backend
-Modify `sky-server/src/main/resources/application.yml` or create a corresponding development configuration file to configure database connection, Redis, WeChat Pay, and Tencent Cloud COS keys.
+```
+[UNPAID] ──pay──▶ [PENDING] ──accept──▶ [DELIVERING] ──complete──▶ [COMPLETED]
+   │                                                          ▲
+   └──── timeout (unpaid) ──▶ [CANCELLED]                     │
+                                                              │
+               reject ──▶ [CANCELLED] ──refund ◀──────────────┘
+```
 
-### Run Backend
-Directly run the `SkyApplication` main method under the `sky-server` module.
+- **Timeout cancel**: `OrderTask.processTimeoutOrder()` periodically scans unpaid timeout orders and auto-cancels them
+- **Auto-complete**: `OrderTask.processDeliveryOrder()` periodically scans long-delivering orders and auto-completes them
 
-### Run Frontend (Management Console)
-Enter the `Nginx/nginx-1.20.2/` directory to start Nginx, or use Vue CLI to rebuild and deploy the frontend source code in the `Nginx/html/sky` directory.
+## Quick Start
 
-### Run Mini Program
-Open the `mp-weixin` directory using HBuilderX, configure the WeChat Mini Program AppID, and then run or publish.
+### Environment
 
-## 📝 License
-This project is for learning purposes only.
+- **JDK** 1.8
+- **Maven** 3.6+
+- **MySQL** 8.0
+- **Redis** 5.0+
+- **WeChat Mini Program AppID** (user login + JSAPI payment)
+- **WeChat Merchant ID** (Native / JSAPI payment)
+- **Tencent Cloud COS** (SecretId / SecretKey / BucketName / Region)
+
+### 1. Initialize Database
+
+```bash
+mysql -uroot -p
+source sky-server/src/main/resources/db/sky.sql;
+```
+
+This creates the `sky_take_out` database, tables, and seeds initial data (including an admin account).
+
+### 2. Configure `application-dev.yml`
+
+Tweak the following to match your environment:
+
+```yaml
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: sky_take_out
+    username: root
+    password: 555666       # ← change to your MySQL password
+  redis:
+    host: localhost
+    port: 6379
+  tencentcos:
+    region: ap-shanghai
+    secret-id: AKIDxxxxxxxxxxxx        # ← your value
+    secret-key: xxxxxxxxxxxxxxxx       # ← your value
+    bucket-name: your-bucket-name      # ← your value
+  wechat:
+    appid: wx9c83aa0521204b3a          # ← your value
+    secret: xxxxxxxxxxxxxxxx           # ← your value
+```
+
+> ⚠️ **Never commit real secrets to a public repository.** Consider adding `application-dev.yml` to `.gitignore` or using env-var placeholders.
+
+### 3. Run Backend
+
+Run the main class directly:
+
+```
+sky-server/src/main/java/com/sky/SkyApplication.java
+```
+
+After startup:
+
+- API root: http://localhost:8080
+- Knife4j docs: http://localhost:8080/doc.html
+
+### 4. Default Admin Account
+
+```
+Username: admin
+Password: 123456
+```
+
+### 5. Run Admin Frontend
+
+The admin frontend is pre-compiled at `sky-server/src/main/resources/Nginx/nginx-1.20.2/html/sky/`.
+
+```bash
+# Windows
+cd sky-server\src\main\resources\Nginx\nginx-1.20.2
+start nginx
+```
+
+Then open:
+
+```
+http://localhost/
+```
+
+> If you modify the source, rebuild with Vue CLI and replace files under `html/sky/`.
+
+### 6. Run Mini Program
+
+Open the `mp-weixin/` directory in **HBuilderX**:
+
+1. Set the WeChat Mini Program AppID in `manifest.json`
+2. Run → Run to Mini Program Simulator → WeChat DevTools
+3. Compile & preview in WeChat DevTools
+
+## API Route Prefixes
+
+| Client | Prefix | Auth | Whitelisted |
+|--------|--------|------|-------------|
+| Admin Console | `/admin/**` | JWT (`token`) | `/admin/employee/login` |
+| Mini Program | `/user/**` | JWT (`authentication`) | `/user/user/login`, browse endpoints |
+
+## Main Database Tables
+
+| Table | Description |
+|-------|-------------|
+| `employee` | Admin employees |
+| `user` | C-side users |
+| `category` | Dish / setmeal categories |
+| `dish` + `dish_flavor` | Dishes + flavors |
+| `setmeal` + `setmeal_dish` | Setmeals + dish associations |
+| `orders` + `order_detail` | Orders + order line items |
+| `shopping_cart` | Shopping cart |
+| `address_book` | Address book |
+
+## License
+
+For learning purposes only.

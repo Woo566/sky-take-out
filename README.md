@@ -37,8 +37,8 @@
 
 ```
 sky-take-out/                      # 父工程 (pom)
-├── sky-common/                    # 公共模块 (被 sky-server 依赖)
-│   └── com/sky/
+├── sky-common/                    # 公共模块 (被 sky-server / sky-pojo 依赖)
+│   └── src/main/java/com/sky/
 │       ├── constant/              # 常量
 │       │   ├── AutoFillConstant       # 自动填充字段名
 │       │   ├── JwtClaimsConstant      # JWT Claims Key (empId/userId)
@@ -49,7 +49,7 @@ sky-take-out/                      # 父工程 (pom)
 │       │   └── BaseContext            # 当前登录员工/用户 ID
 │       ├── enumeration/           # 枚举
 │       │   └── OperationType          # INSERT / UPDATE
-│       ├── exception/             # 自定义异常 (14+)
+│       ├── exception/             # 自定义异常
 │       │   ├── BaseException          # 基础异常
 │       │   ├── LoginFailedException   # 登录失败
 │       │   ├── AccountNotFoundException / AccountLockedException / PasswordErrorException
@@ -57,7 +57,8 @@ sky-take-out/                      # 父工程 (pom)
 │       │   ├── DeletionNotAllowedException
 │       │   ├── OrderBusinessException / ShoppingCartBusinessException
 │       │   ├── AddressBookBusinessException
-│       │   └── ...
+│       │   ├── PasswordEditFailedException
+│       │   └── SetmealEnableFailedException
 │       ├── json/                  # JSON 配置
 │       │   └── JacksonObjectMapper    # 统一日期格式 yyyy-MM-dd HH:mm:ss
 │       ├── properties/            # @ConfigurationProperties
@@ -70,12 +71,11 @@ sky-take-out/                      # 父工程 (pom)
 │       └── utils/                 # 工具类
 │           ├── JwtUtil                # JWT 生成/解析
 │           ├── HttpClientUtil         # HTTP GET/POST
-│           ├── TencentCosUtil          # COS 文件上传
+│           ├── TencentCosUtil         # COS 文件上传
 │           └── WeChatPayUtil          # 微信支付下单/退款
 │
 ├── sky-pojo/                      # POJO 模块 (被 sky-server 依赖)
-│   └── com/sky/
-│       ├── dto/                   # 请求参数 DTO
+│   └── src/main/java/com/sky/
 │       ├── entity/                # 数据库实体 (11 个)
 │       │   ├── Employee               # 员工
 │       │   ├── User                   # C 端用户
@@ -85,80 +85,102 @@ sky-take-out/                      # 父工程 (pom)
 │       │   ├── Orders + OrderDetail   # 订单 + 订单明细
 │       │   ├── ShoppingCart           # 购物车
 │       │   └── AddressBook            # 地址簿
+│       ├── dto/                   # 请求参数 DTO
+│       │   ├── EmployeeDTO / EmployeeLoginDTO / EmployeePageQueryDTO / PasswordEditDTO
+│       │   ├── UserLoginDTO
+│       │   ├── CategoryDTO / CategoryPageQueryDTO
+│       │   ├── DishDTO / DishPageQueryDTO
+│       │   ├── SetmealDTO / SetmealPageQueryDTO
+│       │   ├── OrdersDTO / OrdersSubmitDTO / OrdersPaymentDTO / OrdersCancelDTO
+│       │   │   ├── OrdersConfirmDTO / OrdersRejectionDTO / OrdersPageQueryDTO
+│       │   ├── ShoppingCartDTO
+│       │   ├── DataOverViewQueryDTO
+│       │   └── GoodsSalesDTO
 │       └── vo/                    # 响应 VO
+│           ├── EmployeeLoginVO / UserLoginVO
+│           ├── DishVO / DishItemVO / DishOverViewVO
+│           ├── SetmealVO / SetmealOverViewVO
+│           ├── OrderVO / OrderSubmitVO / OrderPaymentVO / OrderStatisticsVO
+│           │   ├── OrderReportVO / OrderOverViewVO
+│           ├── BusinessDataVO
+│           ├── TurnoverReportVO / UserReportVO / SalesTop10ReportVO
+│           └── (更多...)
 │
 └── sky-server/                    # 启动模块 (Spring Boot Application)
-    ├── main/
-    │   ├── java/com/sky/
-    │   │   ├── SkyApplication.java          # @SpringBootApplication + @EnableScheduling + @EnableCaching
-    │   │   ├── annotation/
-    │   │   │   └── AutoFill.java                 # 自动填充注解
-    │   │   ├── aspect/
-    │   │   │   └── AutoFillAspect.java           # 拦截 Mapper 的 INSERT/UPDATE 方法自动填充
-    │   │   ├── config/
-    │   │   │   ├── WebMvcConfiguration.java       # 注册拦截器 + 资源处理器
-    │   │   │   ├── RedisConfiguration.java        # RedisTemplate 序列化配置
-    │   │   │   ├── WebSocketConfiguration.java    # WebSocket 端点注册
-    │   │   │   └── CosConfiguration.java          # 腾讯云 COS Bean
-    │   │   ├── controller/
-    │   │   │   ├── admin/                        # ========= 管理后台接口 =========
-    │   │   │   │   ├── EmployeeController         # 员工登录/登出/CRUD
-    │   │   │   │   ├── CategoryController         # 分类 CRUD
-    │   │   │   │   ├── DishController             # 菜品 CRUD + 启停售
-    │   │   │   │   ├── SetmealController          # 套餐 CRUD + 启停售
-    │   │   │   │   ├── OrderController            # 订单搜索/确认/拒单/派送/完成
-    │   │   │   │   ├── ShopController             # 店铺营业状态
-    │   │   │   │   ├── CommonController           # 文件上传 (COS)
-    │   │   │   │   ├── WorkSpaceController        # 今日数据概览
-    │   │   │   │   └── ReportController           # 营业额/订单/用户/Top10 报表 + Excel 导出
-    │   │   │   └── user/                         # ========= C 端接口 =========
-    │   │   │       ├── UserController             # 微信登录 (code2session)
-    │   │   │       ├── AddressBookController      # 地址簿 CRUD + 设默认
-    │   │   │       ├── CategoryController         # 分类列表
-    │   │   │       ├── DishController             # 菜品列表 + 按分类
-    │   │   │       ├── SetmealController          # 套餐列表 + 按分类
-    │   │   │       ├── ShoppingCartController     # 购物车增删改查清空
-    │   │   │       ├── OrderController            # 下单/支付/历史订单/取消/再来一单
-    │   │   │       └── ShopController             # 查询营业状态
-    │   │   ├── handler/
-    │   │   │   └── GlobalExceptionHandler.java   # 全局异常处理
-    │   │   ├── interceptor/
-    │   │   │   ├── JwtTokenAdminInterceptor.java    # 管理端拦截 /admin/**
-    │   │   │   └── JwtTokenUserInterceptor.java     # 用户端拦截 /user/**
-    │   │   ├── mapper/
-    │   │   ├── service/ + service/impl/
-    │   │   │   ├── EmployeeService           # 员工管理
-    │   │   │   ├── CategoryService           # 分类管理
-    │   │   │   ├── DishService               # 菜品管理 (含口味)
-    │   │   │   ├── SetmealService            # 套餐管理
-    │   │   │   ├── UserService               # 用户/微信登录
-    │   │   │   ├── AddressBookService        # 地址簿
-    │   │   │   ├── ShoppingCartService       # 购物车
-    │   │   │   ├── OrderService              # 下单/支付/订单流程
-    │   │   │   ├── WorkspaceService          # 工作台统计
-    │   │   │   └── ReportService             # 报表生成 + POI 导出
-    │   │   ├── task/
-    │   │   │   └── OrderTask.java                # 定时任务
-    │   │   │       ├── processTimeoutOrder()     # 每分钟扫描超时未支付订单取消
-    │   │   │       └── processDeliveryOrder()    # 每小时扫描当日派送中订单自动完成
-    │   │   └── websocket/ (或 utils/)
-    │   │       └── WebSocketServer.java          # 催单/通知推送
-    │   └── resources/
-    │       ├── application.yml                 # 主配置 (端口 8080)
-    │       ├── application-dev.yml             # 开发环境配置
-    │       └── mapper/*.xml                    # MyBatis XML
+    ├── src/main/java/com/sky/
+    │   ├── SkyApplication.java          # @SpringBootApplication + @EnableScheduling + @EnableCaching
+    │   ├── annotation/
+    │   │   └── AutoFill.java                 # 自动填充注解
+    │   ├── aspect/
+    │   │   └── AutoFillAspect.java           # 拦截 Mapper 的 INSERT/UPDATE 方法自动填充
+    │   ├── config/
+    │   │   ├── WebMvcConfiguration.java       # 注册拦截器 + 资源处理器
+    │   │   ├── RedisConfiguration.java        # RedisTemplate 序列化配置
+    │   │   ├── WebSocketConfiguration.java    # WebSocket 端点注册
+    │   │   └── CosConfiguration.java          # 腾讯云 COS Bean
+    │   ├── controller/
+    │   │   ├── admin/                        # ========= 管理后台接口 =========
+    │   │   │   ├── EmployeeController         # 员工登录/登出/CRUD
+    │   │   │   ├── CategoryController         # 分类 CRUD
+    │   │   │   ├── DishController             # 菜品 CRUD + 启停售
+    │   │   │   ├── SetmealController          # 套餐 CRUD + 启停售
+    │   │   │   ├── OrderController            # 订单搜索/确认/拒单/派送/完成
+    │   │   │   ├── ShopController             # 店铺营业状态
+    │   │   │   ├── CommonController           # 文件上传 (COS)
+    │   │   │   ├── WorkSpaceController        # 今日数据概览
+    │   │   │   └── ReportController           # 营业额/订单/用户/Top10 报表 + Excel 导出
+    │   │   └── user/                         # ========= C 端接口 =========
+    │   │       ├── UserController             # 微信登录 (code2session)
+    │   │       ├── AddressBookController      # 地址簿 CRUD + 设默认
+    │   │       ├── CategoryController         # 分类列表
+    │   │       ├── DishController             # 菜品列表 + 按分类
+    │   │       ├── SetmealController          # 套餐列表 + 按分类
+    │   │       ├── ShoppingCartController     # 购物车增删改查清空
+    │   │       ├── OrderController            # 下单/支付/历史订单/取消/再来一单
+    │   │       └── ShopController             # 查询营业状态
+    │   ├── handler/
+    │   │   └── GlobalExceptionHandler.java   # 全局异常处理
+    │   ├── interceptor/
+    │   │   ├── JwtTokenAdminInterceptor.java    # 管理端拦截 /admin/**
+    │   │   └── JwtTokenUserInterceptor.java     # 用户端拦截 /user/**
+    │   ├── mapper/                # MyBatis Mapper 接口
+    │   ├── service/ + service/impl/
+    │   │   ├── EmployeeService           # 员工管理
+    │   │   ├── CategoryService           # 分类管理
+    │   │   ├── DishService               # 菜品管理 (含口味)
+    │   │   ├── SetmealService            # 套餐管理
+    │   │   ├── UserService               # 用户/微信登录
+    │   │   ├── AddressBookService        # 地址簿
+    │   │   ├── ShoppingCartService       # 购物车
+    │   │   ├── OrderService              # 下单/支付/订单流程
+    │   │   ├── WorkspaceService          # 工作台统计
+    │   │   └── ReportService             # 报表生成 + POI 导出
+    │   ├── task/
+    │   │   └── OrderTask.java                # 定时任务
+    │   │       ├── processTimeoutOrder()     # 扫描超时未支付订单取消
+    │   │       └── processDeliveryOrder()    # 扫描派送中订单自动完成
+    │   └── websocket/
+    │       └── WebSocketServer.java          # 催单/通知推送
+    ├── src/main/resources/
+    │   ├── application.yml                 # 主配置 (端口 8080)
+    │   ├── application-dev.yml             # 开发环境配置
+    │   ├── mapper/*.xml                    # MyBatis XML
+    │   ├── db/sky.sql                      # 数据库建表 + 初始数据
+    │   ├── template/运营数据报表模板.xlsx    # POI 报表导出模板
+    │   └── Nginx/nginx-1.20.2/             # 预编译管理后台前端 (html/sky) + Nginx
+    └── src/test/java/
+        └── POITest.java                    # POI 导出功能测试
 ```
 
 ## 项目结构（外层）
 
 ```
 sky-take-out/
-├── sky-common/          # 公共模块
-├── sky-pojo/            # POJO 模块
-├── sky-server/          # 启动模块（后端核心）
+├── sky-common/          # 公共模块 (常量/异常/工具/结果封装)
+├── sky-pojo/            # POJO 模块 (Entity/DTO/VO)
+├── sky-server/          # 启动模块（后端核心 + SQL/Nginx 资源）
 ├── mp-weixin/           # 微信小程序前端源码（Uni-app）
-├── Nginx/nginx-1.20.2/  # 预编译管理后台前端 (html/sky) + Nginx
-├── SQL/sky.sql          # 数据库建表 + 初始数据
+├── pom.xml              # 父工程 POM
 └── README.md
 ```
 
@@ -194,13 +216,13 @@ sky-take-out/
 ```
 [待付款] ──支付──▶ [待接单] ──接单──▶ [派送中] ──完成──▶ [已完成]
    │                                                         ▲
-   └────────── 超时未支付 (15min) ──▶ [已取消]                   │
-                                                               │
-                 拒单 ──▶ [已取消] ──退款 ◀────────────────────┘
+   └────────── 超时未支付 ──▶ [已取消]                          │
+                                                             │
+                 拒单 ──▶ [已取消] ──退款 ◀───────────────────┘
 ```
 
-- **超时取消**：`OrderTask.processTimeoutOrder()` 每 5 分钟扫描一次，超过 15 分钟未支付自动取消
-- **自动完成**：`OrderTask.processDeliveryOrder()` 每小时扫描当日 14 天前仍在派送中的订单自动完成
+- **超时取消**：`OrderTask.processTimeoutOrder()` 定时扫描超时未支付订单自动取消
+- **自动完成**：`OrderTask.processDeliveryOrder()` 定时扫描派送中过久的订单自动完成
 
 ## 快速开始
 
@@ -221,7 +243,7 @@ sky-take-out/
 mysql -uroot -p
 
 # 执行脚本
-source SQL/sky.sql;
+source sky-server/src/main/resources/db/sky.sql;
 ```
 
 脚本会创建 `sky_take_out` 数据库，建表并插入初始数据（含管理员账号）。
@@ -276,11 +298,11 @@ sky-server/src/main/java/com/sky/SkyApplication.java
 
 ### 5. 运行管理后台前端
 
-管理后台前端已经预编译，位于 `Nginx/nginx-1.20.2/html/sky/`。
+管理后台前端已经预编译，位于 `sky-server/src/main/resources/Nginx/nginx-1.20.2/html/sky/`。
 
 ```bash
 # Windows
-cd Nginx\nginx-1.20.2
+cd sky-server\src\main\resources\Nginx\nginx-1.20.2
 start nginx
 
 # 浏览器访问
