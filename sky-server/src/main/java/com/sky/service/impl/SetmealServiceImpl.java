@@ -97,8 +97,8 @@ public class SetmealServiceImpl implements SetmealService {
         //判断是否在售
         for (Long id : ids) {
             SetmealVO setmealVO = setmealMapper.getById(id);
-            if (setmealVO.getStatus() == StatusConstant.ENABLE) {
-                throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
+            if (setmealVO.getStatus().equals(StatusConstant.ENABLE)) {
+                throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ON_SALE);
             }
         }
         //删除套餐
@@ -110,6 +110,7 @@ public class SetmealServiceImpl implements SetmealService {
     /**
      * 条件查询
      */
+    @Override
     public List<Setmeal> list(Setmeal setmeal) {
         List<Setmeal> list = setmealMapper.list(setmeal);
         return list;
@@ -118,6 +119,7 @@ public class SetmealServiceImpl implements SetmealService {
     /**
      * 根据id查询菜品选项
      */
+    @Override
     public List<DishItemVO> getDishItemById(Long id) {
         return setmealMapper.getDishItemBySetmealId(id);
     }

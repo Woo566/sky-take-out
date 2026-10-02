@@ -35,6 +35,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     /**
      * 根据时间段统计营业数据
      */
+    @Override
     public BusinessDataVO getBusinessData(LocalDateTime begin, LocalDateTime end) {
         /**
          * 营业额：当日已完成订单的总金额
@@ -85,6 +86,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     /**
      * 查询订单管理数据
      */
+    @Override
     public OrderOverViewVO getOrderOverView() {
         Map map = new HashMap();
         map.put("begin", LocalDateTime.now().with(LocalTime.MIN));
@@ -121,6 +123,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     /**
      * 查询菜品总览
      */
+    @Override
     public DishOverViewVO getDishOverView() {
         Map map = new HashMap();
         map.put("status", StatusConstant.ENABLE);
@@ -138,6 +141,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     /**
      * 查询套餐总览
      */
+    @Override
     public SetmealOverViewVO getSetmealOverView() {
         Map map = new HashMap();
         map.put("status", StatusConstant.ENABLE);

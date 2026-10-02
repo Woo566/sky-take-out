@@ -78,13 +78,14 @@ public class DishServiceImpl implements DishService {
         //判断是否起售
         for (Long id : ids) {
             DishVO dishVO = dishMapper.findById(id);
-            if (dishVO.getStatus() == StatusConstant.ENABLE) {
+            if (StatusConstant.ENABLE.equals(dishVO.getStatus())) {
                 throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
             }
+
         }
         //是否关联套餐
         List<Long> setmealIds = setmealDishMapper.getSetmealIdsByDishIds(ids);
-        if (setmealIds != null && setmealIds.size() > 0) {
+        if (setmealIds != null && !setmealIds.isEmpty()) {
             throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
         }
         //删除口味
@@ -94,6 +95,7 @@ public class DishServiceImpl implements DishService {
     }
 
     //起售，挺售菜品
+    @Override
     public void starOrStop(Integer status, Long id) {
         Dish dish = Dish.builder()
                 .id(id)
@@ -133,6 +135,7 @@ public class DishServiceImpl implements DishService {
     /**
      * 条件查询菜品和口味
      */
+    @Override
     public List<DishVO> listWithFlavor(Dish dish) {
         List<Dish> dishList = dishMapper.list(dish);
 
