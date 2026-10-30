@@ -2,7 +2,7 @@ package com.sky.controller.user;
 
 import com.sky.result.Result;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,12 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/user/shop")
 public class ShopController {
     @Autowired
-    private RedisTemplate redisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
 
     @GetMapping("/status")
     public Result GetStatus() {
-        Integer shopStatus = (Integer) redisTemplate.opsForValue().get("shopStatus");
-        return  Result.success(shopStatus);
+        String shopStatus = stringRedisTemplate.opsForValue().get("shopStatus");
+        return  Result.success(shopStatus != null ? Integer.valueOf(shopStatus) : null);
     }
 
 }

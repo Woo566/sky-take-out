@@ -7,6 +7,9 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
+import javax.annotation.PostConstruct;
+
+
 @SpringBootApplication
 @EnableTransactionManagement //开启注解方式的事务管理
 @EnableScheduling
@@ -16,5 +19,18 @@ public class SkyApplication {
     public static void main(String[] args) {
         SpringApplication.run(SkyApplication.class, args);
         log.info("server started");
+    }
+
+
+    @PostConstruct
+    public void init() {
+        log.info("   _____ _\n" +
+                "  / ____| |\n" +
+                " | (___ | | ___   _\n" +
+                "  \\___ \\| |/ / | | |\n" +
+                "  ____) |   <| |_| |\n" +
+                " |_____/|_|\\_\\\\__, |\n" +
+                "               __/ |\n" +
+                "              |___/\n");
     }
 }

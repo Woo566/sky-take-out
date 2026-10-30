@@ -7,7 +7,6 @@ import com.sky.service.SetmealService;
 import com.sky.vo.DishItemVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,8 +18,6 @@ import java.util.List;
 public class SetmealController {
     @Autowired
     private SetmealService setmealService;
-    @Autowired
-    RedisTemplate redisTemplate;
 
     /**
      * 条件查询
