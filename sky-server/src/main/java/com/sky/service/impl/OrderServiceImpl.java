@@ -137,6 +137,7 @@ public class OrderServiceImpl implements OrderService {
         if (!Orders.PENDING_PAYMENT.equals(orders.getStatus())) {
             throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
         }
+        //TODO 付款
 
         // 虚拟支付：模拟支付成功，更新订单状态
         Orders updateOrders = Orders.builder()

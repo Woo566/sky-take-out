@@ -8,12 +8,13 @@ import com.qcloud.cos.exception.CosClientException;
 import com.qcloud.cos.exception.CosServiceException;
 import com.qcloud.cos.region.Region;
 import com.sky.properties.TencentcosOssProperties;
-
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 
 @Slf4j
+@Component
 public class TencentCosUtil {
 
     private final TencentcosOssProperties tencentcosOssProperties;
