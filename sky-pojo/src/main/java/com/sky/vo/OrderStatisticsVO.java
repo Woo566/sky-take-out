@@ -1,5 +1,7 @@
 package com.sky.vo;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,13 +13,15 @@ import java.io.Serializable;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@ApiModel("订单状态统计")
 public class OrderStatisticsVO implements Serializable {
-    //待接单数量
+
+    @ApiModelProperty("待接单数量")
     private Integer toBeConfirmed;
 
-    //待派送数量
+    @ApiModelProperty("待派送数量")
     private Integer confirmed;
 
-    //派送中数量
+    @ApiModelProperty("派送中数量")
     private Integer deliveryInProgress;
 }

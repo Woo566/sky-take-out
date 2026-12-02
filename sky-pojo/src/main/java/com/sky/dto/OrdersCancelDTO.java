@@ -1,14 +1,19 @@
 package com.sky.dto;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
 
 @Data
+@ApiModel("订单取消数据传输对象")
 public class OrdersCancelDTO implements Serializable {
 
+    @ApiModelProperty("订单id")
     private Long id;
-    //订单取消原因
+
+    @ApiModelProperty("订单取消原因")
     private String cancelReason;
 
 }

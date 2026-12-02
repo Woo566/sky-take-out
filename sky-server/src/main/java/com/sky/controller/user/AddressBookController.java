@@ -3,11 +3,13 @@ package com.sky.controller.user;
 import com.sky.entity.AddressBook;
 import com.sky.result.Result;
 import com.sky.service.AddressBookService;
+import io.swagger.annotations.Api;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Api(tags = "C端-地址簿接口")
 @RestController
 @RequestMapping("/user/addressBook")
 public class AddressBookController {

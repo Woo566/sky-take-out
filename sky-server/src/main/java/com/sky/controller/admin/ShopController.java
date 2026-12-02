@@ -1,10 +1,12 @@
 package com.sky.controller.admin;
 
 import com.sky.result.Result;
+import io.swagger.annotations.Api;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
+@Api(tags = "店铺管理接口")
 @RequestMapping("/admin/shop")
 @RestController("adminShopController")
 public class ShopController {

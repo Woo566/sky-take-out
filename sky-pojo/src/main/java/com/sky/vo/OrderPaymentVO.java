@@ -1,5 +1,7 @@
 package com.sky.vo;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,14 +14,25 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@ApiModel("订单支付视图对象")
 public class OrderPaymentVO implements Serializable {
 
-    private String nonceStr; //随机字符串
-    private String paySign; //签名
-    private String timeStamp; //时间戳
-    private String signType; //签名算法
-    private String packageStr; //统一下单接口返回的 prepay_id 参数值
+    @ApiModelProperty("随机字符串")
+    private String nonceStr;
 
-    private LocalDateTime estimatedDeliveryTime; //预计送达时间
+    @ApiModelProperty("签名")
+    private String paySign;
+
+    @ApiModelProperty("时间戳")
+    private String timeStamp;
+
+    @ApiModelProperty("签名算法")
+    private String signType;
+
+    @ApiModelProperty("统一下单接口返回的 prepay_id 参数值")
+    private String packageStr;
+
+    @ApiModelProperty("预计送达时间")
+    private LocalDateTime estimatedDeliveryTime;
 
 }
