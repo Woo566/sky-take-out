@@ -260,7 +260,7 @@ sky:
     port: 3306
     database: sky_take_out
     username: root
-    password: 555666       # ← 改成你的 MySQL 密码
+    password: 123456       # ← 改成你的 MySQL 密码
   redis:
     host: localhost
     port: 6379
@@ -270,7 +270,7 @@ sky:
     secret-key: xxxxxxxxxxxxxxxx       # ← 改成你的
     bucket-name: your-bucket-name      # ← 改成你的
   wechat:
-    appid: wx9c83aa0521204b3a          # ← 改成你的
+    appid: xxxxxxxxxxxxxxxx          # ← 改成你的
     secret: xxxxxxxxxxxxxxxx           # ← 改成你的
 ```
 
