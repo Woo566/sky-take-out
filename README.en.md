@@ -257,7 +257,7 @@ sky:
     port: 3306
     database: sky_take_out
     username: root
-    password: 555666       # ← change to your MySQL password
+    password: 123456       # ← change to your MySQL password
   redis:
     host: localhost
     port: 6379
@@ -267,7 +267,7 @@ sky:
     secret-key: xxxxxxxxxxxxxxxx       # ← your value
     bucket-name: your-bucket-name      # ← your value
   wechat:
-    appid: wx9c83aa0521204b3a          # ← your value
+    appid: xxxxxxxxxxxxxxxxx           # ← your value
     secret: xxxxxxxxxxxxxxxx           # ← your value
 ```
 
