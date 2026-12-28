@@ -1,4 +1,4 @@
-# Sky Takeout
+# Sky Take-Out
 
 A food delivery platform backend project built on Spring Boot 2.7.3, providing **Admin APIs** and **WeChat Mini Program C-side APIs**, along with a pre-compiled Vue admin frontend and Uni-app Mini Program source code.
 
