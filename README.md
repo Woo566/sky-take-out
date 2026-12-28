@@ -1,4 +1,4 @@
-# Sky Takeout (苍穹外卖)
+# Sky Take-Out (苍穹外卖)
 
 一个基于 Spring Boot 2.7.3 的外卖平台后端项目，包含**管理后台 API** 和 **微信小程序 C 端 API**，配套 Vue 管理后台前端（已编译）和 Uni-app 小程序前端源码。
 
