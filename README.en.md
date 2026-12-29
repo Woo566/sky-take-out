@@ -166,8 +166,7 @@ sky-take-out/                      # Parent POM
     │   ├── application-dev.yml             # Dev profile config
     │   ├── mapper/*.xml                    # MyBatis XML
     │   ├── db/sky.sql                      # Database schema + seed data
-    │   ├── template/运营数据报表模板.xlsx    # POI report export template
-    │   └── Nginx/nginx-1.20.2/             # Pre-compiled admin frontend (html/sky) + Nginx
+    │   └── template/运营数据报表模板.xlsx    # POI report export template
     └── src/test/java/
         └── POITest.java                    # POI export test
 ```
@@ -178,10 +177,12 @@ sky-take-out/                      # Parent POM
 sky-take-out/
 ├── sky-common/          # Shared module (constants / exceptions / utils / result wrapper)
 ├── sky-pojo/            # POJO module (Entity / DTO / VO)
-├── sky-server/          # Boot module (backend core + SQL / Nginx resources)
+├── sky-server/          # Boot module (backend core + SQL scripts / report template)
+├── Nginx/nginx-1.20.2/  # Nginx + pre-compiled admin frontend (html/sky) + reverse proxy config
 ├── mp-weixin/           # WeChat Mini Program frontend (Uni-app)
 ├── pom.xml              # Parent POM
-└── README.en.md
+├── README.md            # Chinese README
+└── README.en.md         # English README
 ```
 
 ## Core Features
@@ -232,6 +233,7 @@ sky-take-out/
 - **Maven** 3.6+
 - **MySQL** 8.0
 - **Redis** 5.0+
+- **Nginx** 1.20.2 (optional; serves the admin frontend and reverse-proxies the API, bundled in the repo)
 - **WeChat Mini Program AppID** (user login + JSAPI payment)
 - **WeChat Merchant ID** (Native / JSAPI payment)
 - **Tencent Cloud COS** (SecretId / SecretKey / BucketName / Region)
@@ -293,14 +295,18 @@ Username: admin
 Password: 123456
 ```
 
-### 5. Run Admin Frontend
+### 5. Run Admin Frontend (Nginx)
 
-The admin frontend is pre-compiled at `sky-server/src/main/resources/Nginx/nginx-1.20.2/html/sky/`.
+The admin frontend ships pre-compiled together with Nginx at `Nginx/nginx-1.20.2/` in the project root (static pages under `html/sky/`), instead of `sky-server` resources.
 
 ```bash
 # Windows
-cd sky-server\src\main\resources\Nginx\nginx-1.20.2
+cd Nginx\nginx-1.20.2
 start nginx
+
+# Stop / reload
+nginx -s stop
+nginx -s reload
 ```
 
 Then open:
@@ -309,7 +315,16 @@ Then open:
 http://localhost/
 ```
 
-> If you modify the source, rebuild with Vue CLI and replace files under `html/sky/`.
+Nginx listens on port `80` and reverse-proxies as configured in `Nginx/nginx-1.20.2/conf/nginx.conf`:
+
+| Path | Target | Purpose |
+|------|--------|---------|
+| `/` | `html/sky` | Admin static pages |
+| `/api/` | `http://localhost:8080/admin/` | Admin APIs |
+| `/user/` | `http://localhost:8080/user/` | C-side APIs |
+| `/ws/` | `http://localhost:8080/ws/` | WebSocket (Upgrade headers configured) |
+
+> Make sure the backend is running on port 8080 first. If you modify the frontend source, rebuild with Vue CLI and replace files under `html/sky/`.
 
 ### 6. Run Mini Program
 

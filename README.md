@@ -166,8 +166,7 @@ sky-take-out/                      # 父工程 (pom)
     │   ├── application-dev.yml             # 开发环境配置
     │   ├── mapper/*.xml                    # MyBatis XML
     │   ├── db/sky.sql                      # 数据库建表 + 初始数据
-    │   ├── template/运营数据报表模板.xlsx    # POI 报表导出模板
-    │   └── Nginx/nginx-1.20.2/             # 预编译管理后台前端 (html/sky) + Nginx
+    │   └── template/运营数据报表模板.xlsx    # POI 报表导出模板
     └── src/test/java/
         └── POITest.java                    # POI 导出功能测试
 ```
@@ -178,10 +177,12 @@ sky-take-out/                      # 父工程 (pom)
 sky-take-out/
 ├── sky-common/          # 公共模块 (常量/异常/工具/结果封装)
 ├── sky-pojo/            # POJO 模块 (Entity/DTO/VO)
-├── sky-server/          # 启动模块（后端核心 + SQL/Nginx 资源）
+├── sky-server/          # 启动模块（后端核心 + SQL 脚本/报表模板）
+├── Nginx/nginx-1.20.2/  # Nginx + 预编译管理后台前端 (html/sky) + 反向代理配置
 ├── mp-weixin/           # 微信小程序前端源码（Uni-app）
 ├── pom.xml              # 父工程 POM
-└── README.md
+├── README.md            # 中文说明
+└── README.en.md         # English README
 ```
 
 ## 核心功能
@@ -232,6 +233,7 @@ sky-take-out/
 - **Maven** 3.6+
 - **MySQL** 8.0
 - **Redis** 5.0+
+- **Nginx** 1.20.2（可选，用于托管管理后台前端并反向代理，已随仓库提供）
 - **微信小程序 AppID** (用于用户登录 + JSAPI 支付)
 - **微信商户号** (用于 Native/JSAPI 支付)
 - **腾讯云 COS** (SecretId / SecretKey / BucketName / Region)
@@ -296,20 +298,33 @@ sky-server/src/main/java/com/sky/SkyApplication.java
 密码:   123456
 ```
 
-### 5. 运行管理后台前端
+### 5. 运行管理后台前端（Nginx）
 
-管理后台前端已经预编译，位于 `sky-server/src/main/resources/Nginx/nginx-1.20.2/html/sky/`。
+管理后台前端已经预编译，与 Nginx 一起放在项目根目录的 `Nginx/nginx-1.20.2/`（页面文件在 `html/sky/`），不再放在 `sky-server` 的 resources 下。
 
 ```bash
 # Windows
-cd sky-server\src\main\resources\Nginx\nginx-1.20.2
+cd Nginx\nginx-1.20.2
 start nginx
+
+# 停止 / 重载
+nginx -s stop
+nginx -s reload
 
 # 浏览器访问
 http://localhost/
 ```
 
-> 如果源码有修改，需要用 Vue CLI 重新 build 并替换 `html/sky/` 下的文件。
+Nginx 默认监听 `80` 端口并做反向代理（见 `Nginx/nginx-1.20.2/conf/nginx.conf`）：
+
+| 路径 | 代理目标 | 说明 |
+|------|----------|------|
+| `/` | `html/sky` | 管理后台静态页面 |
+| `/api/` | `http://localhost:8080/admin/` | 管理端接口 |
+| `/user/` | `http://localhost:8080/user/` | C 端接口 |
+| `/ws/` | `http://localhost:8080/ws/` | WebSocket（已配置 Upgrade） |
+
+> 启动 Nginx 前请先确保后端 8080 端口已运行；如果源码有修改，需要用 Vue CLI 重新 build 并替换 `html/sky/` 下的文件。
 
 ### 6. 运行微信小程序
 
